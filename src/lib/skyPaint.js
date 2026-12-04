@@ -248,11 +248,11 @@ export function paintSky(canvas, width, height, dpr, labels = []) {
   limb();
 
   /* The galaxy: a shallow arc across the top. It wanders off its curve, swells at
-     its core (upper left on a wide window, overhead on a phone, where it is a slim
-     arc between the two top cards), and is split by dust. */
+     its core (upper left on a wide window, overhead on a phone, where it is a gentle
+     band across the very top, behind the two top cards), and is split by dust. */
   function band() {
-    const rx = (wide ? 0.75 : 0.5) * W;
-    const ry = (wide ? 0.64 : 0.578) * vh;
+    const rx = (wide ? 0.75 : 1.3) * W;
+    const ry = (wide ? 0.64 : 0.572) * vh;
     const oy = hz + 0.04 * vh;
     const thick = (wide ? 0.042 : 0.024) * vh;
     const at = wide ? 0.34 : 0.5;
@@ -347,7 +347,7 @@ export function paintSky(canvas, width, height, dpr, labels = []) {
   }
 
   /* The aurora at the two far sides, standing on the curve: low all the way in to
-     the cards, tall only at the very edges, so nothing of it is behind a name. */
+     the cards, tall only at the very edges, so nothing of it reaches a name. */
   function rays() {
     const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
     const wave = (u) => Math.sin(u * 7.3 + ph[0]) * 0.5 + Math.sin(u * 15.1 + ph[1]) * 0.3 + Math.sin(u * 29.3 + ph[2]) * 0.2;
@@ -365,7 +365,7 @@ export function paintSky(canvas, width, height, dpr, labels = []) {
           const fold = Math.pow(0.5 + 0.5 * wave(x / Math.max(W, vh)), 1.6);
           const tall = span * (0.075 * low + 0.66 * lift) * (0.4 + 0.6 * fold) * (0.85 + 0.3 * jit);
           const hem = edge(x) + 0.004 * vh;
-          const a = gain * (0.42 * low + 0.85 * lift) * (0.25 + 0.75 * fold) * (0.6 + 0.4 * jit2) * off(x + w / 2, hem - tall * 0.5);
+          const a = gain * (0.42 * low + 0.85 * lift) * (0.25 + 0.75 * fold) * (0.6 + 0.4 * jit2);
           const g = c.createLinearGradient(0, hem, 0, hem - tall);
           g.addColorStop(0, rgba(mix(P.gold, P.star, 0.35), 0.8 * a));
           g.addColorStop(0.06, rgba(P.gold, 0.62 * a));
@@ -442,12 +442,19 @@ export function paintSky(canvas, width, height, dpr, labels = []) {
     s.globalCompositeOperation = 'lighter';
     s.fillStyle = b;
     s.fillRect(0, top - 0.12 * vh, W, 0.5 * vh);
-    /* and none of this light behind a card's name: a soft hole for each */
+    /* and none of this light behind a card's name, where a name stands in the
+       sky: one blurred hole each, drawn as the shadow of a box held off the
+       canvas, so it has no edge. A name on the night side needs none. */
     s.globalCompositeOperation = 'destination-out';
-    s.fillStyle = 'rgba(0,0,0,0.3)';
+    s.shadowColor = '#000';
+    s.shadowBlur = 22 * dpr;
+    s.shadowOffsetX = 4 * W * dpr;
+    s.fillStyle = '#000';
     for (const r of labels) {
-      for (let pad = 28; pad >= 0; pad -= 4) s.fillRect(r.x - pad, r.y - pad, r.w + pad * 2, r.h + pad * 2);
+      if (r.y > Math.min(edge(r.x), edge(r.x + r.w)) - 4) continue;
+      s.fillRect(r.x - 6 - 4 * W, r.y - 5, r.w + 12, r.h + 10);
     }
+    s.shadowColor = 'transparent';
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(sheet, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

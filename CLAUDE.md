@@ -138,7 +138,8 @@ framed hologram of the photo, "it shouldn't be a box". The first screen is a pro
   then "darker background actually looks nicer"). He stands at the edge of a world: the curve
   of its night side runs under the plate, with one fine gold line of first light along it,
   brightest behind his feet, and a hair of blue air over the gold. The galaxy is a quiet arc
-  across the top of the sky only (a slim arc between the two top cards on a phone), with its
+  across the top of the sky only (on a phone a gentle band across the very top, behind the
+  two top cards), with its
   dust lanes and three sizes of star. The aurora is a few rays (gold, ember, violet, blue)
   standing on the curve at the far left and right, tall only at the very edges. The zenith
   and the column behind him stay dark, so his robe of stars reads against night; the four
