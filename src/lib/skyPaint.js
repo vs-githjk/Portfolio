@@ -1,4 +1,4 @@
-/* Three trial skies for the welcome (WelcomeBackdrop.jsx, ?sky=1|2|3), painted once
+/* Three trial skies for the welcome (WelcomeBackdrop.jsx, ?sky=1|2|3|4; 4 is the three merged), painted once
    on a 2D canvas after the first paint: never WebGL, never before the greeting.
    Each is a near-black night with the light kept where it earns its place: low on
    the horizon and round the beam he stands in. No hard shapes, nothing moves.
@@ -196,16 +196,83 @@ export function paintSky(canvas, kind, width, height, dpr) {
 
   if (kind === 1) limb();
   else if (kind === 2) arch();
-  else curtains();
+  else if (kind === 3) curtains();
+  else merged();
 
-  function limb() {
-    veil(0.93, 0.8, 0.9);
+  /* 4: the three as one sky. The limb leads: the night side of a world under
+     him and first light behind his feet. The galaxy is a quiet band across the
+     top of the sky only, clear of the cards' names; the aurora is a few rays at
+     the far left and right, rising from the curve. The zenith and the column
+     he stands in stay night. */
+  function merged() {
+    const tall = W > vh;
+    limb((edge) => {
+      arch({
+        solo: false,
+        rx: 0.75 * W,
+        ry: (tall ? 0.64 : 0.585) * vh,
+        thick: (tall ? 0.042 : 0.026) * vh,
+        coreT: 0.34,
+        gain: 0.62,
+        far: 2.2,
+        /* nothing of it below this line: the names under the top cards */
+        cut: (y) => (tall ? smooth(hz - 0.36 * vh, hz - 0.44 * vh, y) : smooth(hz - 0.455 * vh, hz - 0.5 * vh, y)),
+      });
+      rays(edge);
+    }, 0.95);
+  }
+
+  /* The aurora at the two far sides, standing on the curve. */
+  function rays(edge) {
+    const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
+    const wave = (u) => Math.sin(u * 7.3 + ph[0]) * 0.5 + Math.sin(u * 15.1 + ph[1]) * 0.3 + Math.sin(u * 29.3 + ph[2]) * 0.2;
+    const pass = (c, gain, wMin, wMax) => {
+      let x = -30;
+      while (x < W + 30) {
+        const w = wMin + rnd() * (wMax - wMin);
+        const d = Math.abs(x - cx) / (0.5 * W);
+        const side = smooth(0.5, 0.96, d);
+        if (side > 0) {
+          const fold = Math.pow(0.5 + 0.5 * wave(x / Math.max(W, vh)), 1.6);
+          const tall = vh * 0.58 * (0.25 + 0.75 * side) * (0.4 + 0.6 * fold) * (0.85 + 0.3 * rnd());
+          const hem = edge(x) + 0.004 * vh;
+          const a = gain * side * (0.25 + 0.75 * fold) * (0.6 + 0.4 * rnd());
+          const g = c.createLinearGradient(0, hem, 0, hem - tall);
+          g.addColorStop(0, rgba(mix(P.gold, P.star, 0.35), 0.8 * a));
+          g.addColorStop(0.06, rgba(P.gold, 0.62 * a));
+          g.addColorStop(0.2, rgba(mix(P.gold, P.ember, 0.75), 0.42 * a));
+          g.addColorStop(0.44, rgba(mix(P.ember, P.violet, 0.8), 0.3 * a));
+          g.addColorStop(0.74, rgba(mix(P.violet, P.blue, 0.55), 0.14 * a));
+          g.addColorStop(1, rgba(P.blue, 0));
+          c.fillStyle = g;
+          c.fillRect(x, hem - tall, w + 1, tall);
+        }
+        x += w;
+      }
+    };
+    const q = 14;
+    const soft = document.createElement('canvas');
+    soft.width = Math.ceil(W / q);
+    soft.height = Math.ceil(H / 3);
+    const sc = soft.getContext('2d');
+    sc.scale(soft.width / W, soft.height / H);
+    sc.globalCompositeOperation = 'lighter';
+    pass(sc, 1, 24, 60);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(soft, 0, 0, W, H);
+    pass(ctx, 0.32, 2, 7);
+  }
+
+  function limb(between, night = 0.93) {
+    veil(night, 0.8, 0.9);
     const R = Math.max(1.45 * W, 0.95 * vh);
     const top = hz - 0.045 * vh;
     const cy = top + R;
     const edge = (x) => cy - Math.sqrt(Math.max(0, R * R - (x - cx) * (x - cx)));
     ctx.globalCompositeOperation = 'lighter';
     field(Math.round(1500 * area), (x, y) => (y < edge(x) ? 0.35 + 0.65 * smooth(hz, hz - 0.5 * vh, y) : 0));
+    if (between) between(edge);
 
     /* The air along the curve, on its own sheet so it can thin toward the sides. */
     const sheet = document.createElement('canvas');
@@ -271,19 +338,23 @@ export function paintSky(canvas, kind, width, height, dpr) {
     ctx.stroke();
   }
 
-  function arch() {
-    veil(0.94, 0.86, 0.94);
+  function arch(o = {}) {
+    const solo = o.solo !== false;
+    const coreT = o.coreT ?? 0.2;
+    const gain = o.gain ?? 1;
+    const cut = o.cut ?? (() => 1);
+    if (solo) veil(0.94, 0.86, 0.94);
     ctx.globalCompositeOperation = 'lighter';
-    const rx = W > vh ? 0.53 * W : 0.6 * W; /* a phone: it comes in at the sides, above the ground */
-    const ry = 0.68 * vh;
+    const rx = o.rx ?? (W > vh ? 0.53 * W : 0.6 * W); /* a phone: it comes in at the sides, above the ground */
+    const ry = o.ry ?? 0.68 * vh;
     const oy = hz + 0.04 * vh;
-    const thick = 0.05 * vh;
+    const thick = o.thick ?? 0.05 * vh;
     const p1 = rnd() * 6.28;
     const p2 = rnd() * 6.28;
     /* a river, not a hoop: it wanders off the curve, and swells at its core,
        low on the left */
     const wander = (t) => thick * (0.55 * Math.sin(3.1 * Math.PI * t + p1) + 0.3 * Math.sin(7.3 * Math.PI * t + p2));
-    const core = (t) => Math.exp(-(((t - 0.2) / 0.13) ** 2));
+    const core = (t) => Math.exp(-(((t - coreT) / 0.13) ** 2));
     const girth = (t) => 0.75 + 1.25 * core(t) + 0.25 * Math.sin(5.3 * Math.PI * t + p2);
     const pt = (t, off) => {
       const a = Math.PI * t;
@@ -299,7 +370,7 @@ export function paintSky(canvas, kind, width, height, dpr) {
       return [x + nx * o, y + ny * o, Math.atan2(ny, nx) + Math.PI / 2];
     };
     const low = (t) => 1 - Math.sin(Math.PI * t);
-    field(Math.round(1500 * area), (x, y) => (y < hz ? 0.45 : 0), 0.8);
+    if (solo) field(Math.round(1500 * area), (x, y) => (y < hz ? 0.45 : 0), 0.8);
     const L = layer(W, H, rnd);
     /* the haze of the band: wide, pale and uneven */
     const N = 170;
@@ -309,27 +380,27 @@ export function paintSky(canvas, kind, width, height, dpr) {
       const [x, y, rot] = pt(t, gauss() * thick * 0.7 * w);
       const c = mix(mix(P.blue, P.star, 0.42 + 0.3 * rnd()), P.violet, 0.06 + 0.12 * rnd());
       const size = thick * w * (1.3 + 1.5 * rnd());
-      L.add(x, y, size * 2.2, size, rot, c, (0.01 + 0.02 * rnd()) * (0.6 + 0.9 * core(t)) * (0.5 + 0.5 * clear(x, y)));
+      L.add(x, y, size * 2.2, size, rot, c, (0.01 + 0.02 * rnd()) * (0.6 + 0.9 * core(t)) * (0.5 + 0.5 * clear(x, y)) * gain * cut(y));
     }
     /* its bright spine in knots, warm at the core */
     for (let i = 0; i < 120; i++) {
-      const t = rnd() < 0.4 ? 0.2 + gauss() * 0.12 : 0.03 + 0.94 * rnd();
+      const t = rnd() < 0.4 ? coreT + gauss() * 0.12 : 0.03 + 0.94 * rnd();
       if (t < 0.02 || t > 0.98) continue;
       const w = girth(t);
       const [x, y, rot] = pt(t, gauss() * thick * 0.32 * w);
       const c = mix(mix(P.star, P.blue, 0.2), P.gold, Math.min(1, 0.75 * core(t) + 0.5 * low(t) ** 2));
       const size = thick * w * (0.3 + 0.6 * rnd());
-      L.add(x, y, size * 2.3, size * 0.8, rot, c, (0.024 + 0.04 * rnd()) * (0.55 + 0.6 * core(t)) * (0.5 + 0.5 * clear(x, y)));
+      L.add(x, y, size * 2.3, size * 0.8, rot, c, (0.024 + 0.04 * rnd()) * (0.55 + 0.6 * core(t)) * (0.5 + 0.5 * clear(x, y)) * gain * cut(y));
     }
     /* where it comes down: a low, warm glow each side, small */
-    for (const side of [0.012, 0.988]) {
+    for (const side of solo ? [0.012, 0.988] : []) {
       const [x, y] = pt(side, 0);
       L.add(x, y - 0.01 * vh, 0.2 * vh, 0.07 * vh, 0, P.ember, 0.2);
       L.add(x, y - 0.03 * vh, 0.09 * vh, 0.16 * vh, 0, P.gold, 0.16);
     }
     /* the dust lanes that split it */
     for (let i = 0; i < 90; i++) {
-      const t = rnd() < 0.5 ? 0.2 + gauss() * 0.16 : 0.05 + 0.9 * rnd();
+      const t = rnd() < 0.5 ? coreT + gauss() * 0.16 : 0.05 + 0.9 * rnd();
       if (t < 0.03 || t > 0.97) continue;
       const w = girth(t);
       const [x, y, rot] = pt(t, (0.12 + gauss() * 0.3) * thick * w);
@@ -340,14 +411,14 @@ export function paintSky(canvas, kind, width, height, dpr) {
     /* its stars: thick in the band, a long thin scatter away from it */
     const n = Math.round(6200 * Math.sqrt(area));
     for (let i = 0; i < n; i++) {
-      const t = rnd() < 0.3 ? 0.2 + gauss() * 0.14 : rnd();
+      const t = rnd() < 0.3 ? coreT + gauss() * 0.14 : rnd();
       if (t < 0 || t > 1) continue;
-      const far = rnd() < 0.28 ? 3.4 : 1;
+      const far = rnd() < 0.28 ? (o.far ?? 3.4) : 1;
       const [x, y] = pt(t, gauss() * thick * girth(t) * 1.15 * far);
       if (y > hz) continue;
       const mag = Math.pow(rnd(), far > 1 ? 4.2 : 3.4);
       const c = rnd() < 0.2 + 0.4 * core(t) ? P.warm : rnd() < 0.5 ? P.star : mix(P.star, P.blue, 0.3);
-      star(ctx, x, y, mag, c, 0.45 + 0.55 * clear(x, y));
+      star(ctx, x, y, mag, c, (0.45 + 0.55 * clear(x, y)) * (solo ? 1 : (0.35 + 0.65 * gain) * cut(y)));
     }
   }
 

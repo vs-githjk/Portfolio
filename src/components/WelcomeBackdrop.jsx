@@ -38,14 +38,14 @@ export default function WelcomeBackdrop() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
-    /* Trial skies (?sky=1|2|3; lib/skyPaint.js): a night painted once on a 2D
+    /* Trial skies (?sky=1|2|3|4; lib/skyPaint.js): a night painted once on a 2D
        canvas, asked for here, after the first paint, and only with the switch.
        Without it the sky is the aurora band, as before. */
     const kind = Number(new URLSearchParams(window.location.search).get('sky'));
     let timer = 0;
     let dead = false;
     let onSize = null;
-    if (kind >= 1 && kind <= 3 && !document.documentElement.hasAttribute('data-plain')) {
+    if (kind >= 1 && kind <= 4 && !document.documentElement.hasAttribute('data-plain')) {
       const canvas = node.querySelector('.room-stars');
       import('../lib/skyPaint.js').then(({ paintSky }) => {
         if (dead) return;
