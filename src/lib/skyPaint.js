@@ -1,17 +1,20 @@
-/* Three trial skies for the welcome (WelcomeBackdrop.jsx, ?sky=1|2|3|4; 4 is the three merged), painted once
-   on a 2D canvas after the first paint: never WebGL, never before the greeting.
-   Each is a near-black night with the light kept where it earns its place: low on
-   the horizon and round the beam he stands in. No hard shapes, nothing moves.
+/* The sky behind the welcome (WelcomeBackdrop.jsx), painted once on a 2D canvas
+   after the first paint: never WebGL, never before the greeting, and nothing in
+   it moves. One night, with the light kept where it earns its place:
 
-     1  the limb      he stands at the edge of a world: the curve of a night side
-                      under him, first light along it, brightest behind his feet
-     2  the arch      the band of the galaxy bends over him from horizon to
-                      horizon: the sky his robe is cut from
-     3  the curtains  the aurora, kept, but as tall rays rising from a bright hem
-                      low at the sides and parting round him
+     the limb   he stands at the edge of a world: the curve of its night side
+                under the plate, first light along it, brightest behind his
+                feet, a hair of blue air over the gold
+     the band   the galaxy, a quiet arc across the top of the sky only: the sky
+                his robe is cut from. It never runs behind a card's name
+     the rays   the aurora (gold, ember, violet, blue), a few rays standing on
+                the curve at the far left and right
+     the rest   near black: the zenith and the column he stands in
 
-   Colours come from the tokens (--room-*, --holo-*). The canvas is 140svh tall and
-   its horizon (the plate) sits at HZ of its height; the stylesheet moves it there. */
+   Colours come from the tokens (--room-*, --holo-deep). The canvas is 140svh
+   tall and its horizon (the plate) sits at HZ of its height; the stylesheet
+   moves it there. `labels` are the boxes of the cards' names, in the canvas's
+   own pixels: stars and haze keep out of them. */
 
 export const HZ = 86 / 140;
 
@@ -54,11 +57,12 @@ function dab(ctx, x, y, rx, ry, rot, c, a) {
   ctx.restore();
 }
 
-/* Soft light summed in floats at a third of the size and drawn once. Hundreds of
-   faint canvas gradients laid over each other add up their dither as well, and
-   that showed as a fine grid across the haze. */
+/* Soft light summed in floats at half the size and drawn once. Hundreds of faint
+   canvas gradients laid over each other add up their dither as well, and that
+   showed as a fine grid across the haze. `dark` is the dust: it takes light away
+   from the haze, and from the stars behind it (darkAt). */
 function layer(W, H, rnd) {
-  const q = 3;
+  const q = 2;
   const w = Math.ceil(W / q);
   const h = Math.ceil(H / q);
   const lit = new Float32Array(w * h * 3);
@@ -66,8 +70,8 @@ function layer(W, H, rnd) {
   const each = (x, y, rx, ry, rot, fn) => {
     const cx = x / q;
     const cy = y / q;
-    const a = rx / q;
-    const b = ry / q;
+    const a = Math.max(0.75, rx / q);
+    const b = Math.max(0.75, ry / q);
     const reach = Math.max(a, b);
     const cos = Math.cos(rot);
     const sin = Math.sin(rot);
@@ -101,25 +105,30 @@ function layer(W, H, rnd) {
         dark[k] = 1 - (1 - dark[k]) * (1 - a * f);
       });
     },
-    draw(ctx) {
+    darkAt(x, y) {
+      const i = Math.floor(x / q);
+      const j = Math.floor(y / q);
+      return i < 0 || j < 0 || i >= w || j >= h ? 0 : dark[j * w + i];
+    },
+    draw(ctx, gate) {
       const sheet = document.createElement('canvas');
       sheet.width = w;
       sheet.height = h;
       const s = sheet.getContext('2d');
       const img = s.createImageData(w, h);
       for (let k = 0; k < w * h; k++) {
-        const keep = 1 - dark[k];
+        if (lit[k * 3] + lit[k * 3 + 1] + lit[k * 3 + 2] < 0.2) continue;
+        const keep = (1 - dark[k]) * gate(((k % w) + 0.5) * q, (Math.floor(k / w) + 0.5) * q);
         const r = lit[k * 3] * keep;
         const g = lit[k * 3 + 1] * keep;
         const b = lit[k * 3 + 2] * keep;
         const top = Math.min(255, Math.max(r, g, b));
         if (top < 0.25) continue;
-        const n = (rnd() - 0.5) * 1.6;
         const m = 255 / Math.max(top, r, g, b);
         img.data[k * 4] = r * m;
         img.data[k * 4 + 1] = g * m;
         img.data[k * 4 + 2] = b * m;
-        img.data[k * 4 + 3] = Math.max(0, top + n);
+        img.data[k * 4 + 3] = Math.max(0, top + (rnd() - 0.5) * 1.6);
       }
       s.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = true;
@@ -129,28 +138,18 @@ function layer(W, H, rnd) {
   };
 }
 
-function star(ctx, x, y, mag, c, gain) {
-  const r = 0.35 + mag * 1.05;
-  const a = (0.22 + 0.78 * mag) * gain;
-  if (a <= 0.01) return;
-  if (mag > 0.72) dab(ctx, x, y, r * 5, r * 5, 0, c, a * 0.22);
-  ctx.fillStyle = rgba(c, a);
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-export function paintSky(canvas, kind, width, height, dpr) {
+export function paintSky(canvas, width, height, dpr, labels = []) {
   const style = getComputedStyle(canvas);
   const P = {
     gold: rgb(style, '--room-gold', '255,198,112'),
     ember: rgb(style, '--room-ember', '236,98,58'),
     violet: rgb(style, '--room-violet', '132,84,214'),
-    blue: rgb(style, '--holo-deep', '56,96,230'),
+    blue: rgb(style, '--holo-deep', '64,112,255'),
     ink: rgb(style, '--room-night', '2,3,10'),
     star: rgb(style, '--room-star', '226,234,255'),
   };
-  P.warm = mix(P.star, P.gold, 0.55);
+  /* the whites of the stars, cool to warm */
+  const TEMPS = [mix(P.star, P.blue, 0.34), mix(P.star, P.blue, 0.16), P.star, P.star, mix(P.star, P.gold, 0.3), mix(P.star, P.gold, 0.58), mix(P.star, P.ember, 0.38)];
 
   const W = width;
   const H = height;
@@ -163,80 +162,210 @@ export function paintSky(canvas, kind, width, height, dpr) {
   const vh = H / 1.4;
   const hz = H * HZ;
   const cx = W / 2;
-  const rnd = seeded(20261204 + kind);
-  const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
-  /* The dark column he stands in: 0 behind him, 1 clear of his sleeves. */
-  const clear = (x, y) => {
-    const side = smooth(Math.min(0.15 * vh, 0.24 * W), Math.min(0.36 * vh, 0.46 * W), Math.abs(x - cx));
-    const above = smooth(hz - 0.5 * vh, hz - 0.62 * vh, y);
-    return Math.max(side, above);
-  };
-  const veil = (top, low, foot) => {
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, rgba(P.ink, top));
-    g.addColorStop(HZ * 0.72, rgba(P.ink, top));
-    g.addColorStop(HZ, rgba(P.ink, low));
-    g.addColorStop(1, rgba(P.ink, foot));
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  };
-  const field = (n, weight, gain = 1) => {
-    for (let i = 0; i < n; i++) {
-      const x = rnd() * W;
-      const y = rnd() * H;
-      const w = weight(x, y);
-      const mag = Math.pow(rnd(), 3.2);
-      const tint = rnd();
-      if (rnd() > w) continue;
-      const c = tint > 0.86 ? P.warm : tint > 0.6 ? P.star : mix(P.star, P.blue, 0.28);
-      star(ctx, x, y, mag, c, gain * (0.4 + 0.6 * clear(x, y)));
-    }
-  };
+  const wide = W > vh;
   const area = (W * vh) / (1440 * 900);
+  const rnd = seeded(20261204);
+  const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
 
-  if (kind === 1) limb();
-  else if (kind === 2) arch();
-  else if (kind === 3) curtains();
-  else merged();
+  /* The dark column he stands in: 0 behind him, 1 clear of his sleeves. */
+  const beside = (x) => smooth(Math.min(0.15 * vh, 0.24 * W), Math.min(0.36 * vh, 0.46 * W), Math.abs(x - cx));
+  const clear = (x, y) => Math.max(beside(x), smooth(hz - 0.5 * vh, hz - 0.62 * vh, y));
+  /* The cards' names: 0 on one, 1 a little way off. */
+  const off = (x, y) => {
+    let k = 1;
+    for (const r of labels) {
+      const dx = Math.max(r.x - x, 0, x - r.x - r.w);
+      const dy = Math.max(r.y - y, 0, y - r.y - r.h);
+      k = Math.min(k, smooth(5, 24, Math.hypot(dx, dy)));
+    }
+    return k;
+  };
+  /* The band ends above the names under the top cards. */
+  const tops = labels.filter((r) => r.y < hz - 0.25 * vh).map((r) => r.y);
+  const line = tops.length ? Math.min(...tops) - 0.012 * vh : hz - (wide ? 0.38 : 0.46) * vh;
+  const cut = (y) => smooth(line, line - 0.07 * vh, y);
 
-  /* 4: the three as one sky. The limb leads: the night side of a world under
-     him and first light behind his feet. The galaxy is a quiet band across the
-     top of the sky only, clear of the cards' names; the aurora is a few rays at
-     the far left and right, rising from the curve. The zenith and the column
-     he stands in stay night. */
-  function merged() {
-    const tall = W > vh;
-    limb((edge) => {
-      arch({
-        solo: false,
-        rx: 0.75 * W,
-        ry: (tall ? 0.64 : 0.585) * vh,
-        thick: (tall ? 0.042 : 0.026) * vh,
-        coreT: 0.34,
-        gain: 0.62,
-        far: 2.2,
-        /* nothing of it below this line: the names under the top cards */
-        cut: (y) => (tall ? smooth(hz - 0.36 * vh, hz - 0.44 * vh, y) : smooth(hz - 0.455 * vh, hz - 0.5 * vh, y)),
-      });
-      rays(edge);
-    }, 0.95);
+  /* The world under him. */
+  const R = Math.max(1.45 * W, 0.95 * vh);
+  const top = hz - 0.045 * vh;
+  const cy = top + R;
+  const edge = (x) => cy - Math.sqrt(Math.max(0, R * R - (x - cx) * (x - cx)));
+
+  /* Three sizes of star: dust, the ordinary ones, and a few bright ones with a
+     very small bloom. */
+  const star = (x, y, tier, gain, c = TEMPS[Math.floor(rnd() * TEMPS.length)]) => {
+    if (gain <= 0.02) return;
+    if (tier === 0) {
+      const s = 0.55 + rnd() * 0.5;
+      ctx.fillStyle = rgba(c, (0.14 + 0.3 * rnd()) * gain);
+      ctx.fillRect(x, y, s, s);
+      return;
+    }
+    const r = tier === 1 ? 0.5 + rnd() * 0.42 : 1 + rnd() * 0.5;
+    const a = (tier === 1 ? 0.38 + 0.42 * rnd() : 0.95) * gain;
+    if (tier === 2) {
+      dab(ctx, x, y, r * 6, r * 6, 0, c, a * 0.2);
+      dab(ctx, x, y, r * 2.4, r * 2.4, 0, c, a * 0.4);
+    }
+    ctx.fillStyle = rgba(c, a);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  /* ---- night ---- */
+  const night = ctx.createLinearGradient(0, 0, 0, H);
+  night.addColorStop(0, rgba(P.ink, 0.95));
+  night.addColorStop(HZ * 0.72, rgba(P.ink, 0.95));
+  night.addColorStop(HZ, rgba(P.ink, 0.8));
+  night.addColorStop(1, rgba(P.ink, 0.9));
+  ctx.fillStyle = night;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+
+  /* ---- the field: thin, thinner still in his column and toward the dawn ---- */
+  for (let i = 0, n = Math.round(2300 * area); i < n; i++) {
+    const x = rnd() * W;
+    const y = rnd() * H;
+    const pick = rnd();
+    const keep = rnd();
+    if (y > edge(x) - 2) continue;
+    const w = (0.3 + 0.7 * smooth(hz - 0.06 * vh, hz - 0.6 * vh, y)) * (0.3 + 0.7 * beside(x)) * off(x, y);
+    if (keep > w) continue;
+    star(x, y, pick < 0.76 ? 0 : pick < 0.988 ? 1 : 2, 0.45 + 0.55 * clear(x, y));
+  }
+  /* a few bright ones for the upper right, which the band's core leaves emptier */
+  if (wide) {
+    for (const [fx, up, t] of [[0.64, 0.52, 1], [0.9, 0.6, 4], [0.955, 0.465, 0], [0.885, 0.34, 5], [0.668, 0.4, 2]]) {
+      const x = fx * W;
+      const y = hz - up * vh;
+      star(x, y, 2, 0.85 * off(x, y), TEMPS[t]);
+    }
   }
 
-  /* The aurora at the two far sides, standing on the curve. */
-  function rays(edge) {
+  band();
+  rays();
+  limb();
+
+  /* The galaxy: a shallow arc across the top. It wanders off its curve, swells at
+     its core (upper left on a wide window, overhead on a phone, where it is a slim
+     arc between the two top cards), and is split by dust. */
+  function band() {
+    const rx = (wide ? 0.75 : 0.5) * W;
+    const ry = (wide ? 0.64 : 0.578) * vh;
+    const oy = hz + 0.04 * vh;
+    const thick = (wide ? 0.042 : 0.024) * vh;
+    const at = wide ? 0.34 : 0.5;
+    const gain = 0.62;
+    const p1 = rnd() * 6.28;
+    const p2 = rnd() * 6.28;
+    const wander = (t) => thick * (0.55 * Math.sin(3.1 * Math.PI * t + p1) + 0.3 * Math.sin(7.3 * Math.PI * t + p2)) * (wide ? 1 : 0.4);
+    const core = (t) => Math.exp(-(((t - at) / 0.13) ** 2));
+    /* a second, smaller swell on the right, so the two halves of the sky balance */
+    const swell = (t) => core(t) + (wide ? 0.42 * Math.exp(-(((t - 0.665) / 0.07) ** 2)) : 0);
+    const girth = (t) => 0.75 + 1.25 * swell(t) + 0.22 * Math.sin(5.3 * Math.PI * t + p2);
+    const pt = (t, o) => {
+      const a = Math.PI * t;
+      const x = cx - Math.cos(a) * rx;
+      const y = oy - Math.sin(a) * ry;
+      /* the outward normal of the ellipse */
+      let nx = -Math.cos(a) / rx;
+      let ny = -Math.sin(a) / ry;
+      const l = Math.hypot(nx, ny);
+      nx /= l;
+      ny /= l;
+      const d = o + wander(t);
+      return [x + nx * d, y + ny * d, Math.atan2(ny, nx) + Math.PI / 2];
+    };
+    const gate = (x, y) => cut(y) * off(x, y) * (0.5 + 0.5 * clear(x, y));
+    const L = layer(W, H, rnd);
+    /* the haze: wide, pale and uneven */
+    for (let i = 0, n = 170; i < n; i++) {
+      const t = 0.02 + 0.96 * ((i + rnd()) / n);
+      const w = girth(t);
+      const [x, y, rot] = pt(t, gauss() * thick * 0.7 * w);
+      const c = mix(mix(P.blue, P.star, 0.46 + 0.3 * rnd()), P.violet, 0.04 + 0.08 * rnd());
+      const size = thick * w * (1.3 + 1.5 * rnd());
+      L.add(x, y, size * 2.2, size, rot, c, (0.01 + 0.02 * rnd()) * (0.6 + 0.9 * swell(t)) * gain);
+    }
+    /* the spine: a narrow, cream light down the middle, warmest at the core */
+    for (let i = 0, n = 150; i < n; i++) {
+      const t = 0.03 + 0.94 * ((i + rnd()) / n);
+      const w = girth(t);
+      const [x, y, rot] = pt(t, gauss() * thick * 0.1 * w);
+      const c = mix(mix(P.star, P.blue, 0.12), P.gold, Math.min(0.75, 0.22 + 0.5 * swell(t)));
+      L.add(x, y, thick * (1.2 + 1.2 * rnd()), thick * w * (0.2 + 0.16 * rnd()), rot, c, (0.014 + 0.022 * rnd()) * (0.35 + 0.95 * swell(t)) * gain);
+    }
+    /* and its knots */
+    for (let i = 0; i < 70; i++) {
+      const t = rnd() < 0.45 ? at + gauss() * 0.12 : 0.03 + 0.94 * rnd();
+      if (t < 0.02 || t > 0.98) continue;
+      const w = girth(t);
+      const [x, y, rot] = pt(t, gauss() * thick * 0.3 * w);
+      const c = mix(mix(P.star, P.blue, 0.2), P.gold, Math.min(1, 0.7 * swell(t)));
+      const size = thick * w * (0.3 + 0.55 * rnd());
+      L.add(x, y, size * 2.3, size * 0.8, rot, c, (0.02 + 0.035 * rnd()) * (0.5 + 0.6 * swell(t)) * gain);
+    }
+    /* the great rift: one lane of dust that runs most of its length, a little
+       off the spine */
+    for (let i = 0, n = 150; i < n; i++) {
+      const t = 0.06 + 0.88 * ((i + rnd()) / n);
+      const w = girth(t);
+      const [x, y, rot] = pt(t, thick * w * (0.07 + 0.15 * Math.sin(9 * Math.PI * t + p1)));
+      L.shade(x, y, thick * (0.9 + 0.5 * rnd()), thick * w * (0.07 + 0.07 * rnd()), rot, (0.2 + 0.22 * rnd()) * (0.55 + 0.45 * Math.sin(13 * Math.PI * t + p2) ** 2));
+    }
+    /* and fine filaments off it */
+    for (let i = 0; i < 130; i++) {
+      const t = rnd() < 0.5 ? at + gauss() * 0.17 : 0.05 + 0.9 * rnd();
+      if (t < 0.03 || t > 0.97) continue;
+      const w = girth(t);
+      const [x, y, rot] = pt(t, gauss() * 0.5 * thick * w);
+      L.shade(x, y, thick * (0.45 + 1.2 * rnd()), thick * (0.035 + 0.06 * rnd()), rot + gauss() * 0.4, 0.14 + 0.26 * rnd());
+    }
+    L.draw(ctx, gate);
+    /* its stars: a grain of dust stars down the middle, then the ordinary ones
+       in a longer scatter, then a few bright ones */
+    const lot = Math.sqrt(area) * (wide ? 1 : 0.55);
+    const strew = (n, tier, spread, tail) => {
+      for (let i = 0; i < n; i++) {
+        const t = rnd() < 0.34 ? at + gauss() * 0.15 : rnd();
+        const far = rnd() < tail ? 2.3 : 1;
+        const o = gauss() * thick * girth(Math.max(0, Math.min(1, t))) * spread * far;
+        const warm = rnd();
+        const pickC = rnd();
+        if (t < 0 || t > 1) continue;
+        const [x, y] = pt(t, o);
+        if (y > edge(x) - 2) continue;
+        const g = cut(y) * off(x, y) * (0.45 + 0.55 * clear(x, y)) * (1 - 0.85 * L.darkAt(x, y));
+        const c = warm < 0.16 + 0.34 * swell(t) ? TEMPS[4 + Math.floor(pickC * 3)] : TEMPS[Math.floor(pickC * 4)];
+        star(x, y, tier, g * (far > 1 ? 0.7 : 1), c);
+      }
+    };
+    strew(Math.round(9000 * lot), 0, 0.85, 0.12);
+    strew(Math.round(1700 * lot), 1, 1.15, 0.3);
+    strew(Math.round(16 * lot), 2, 1.5, 0.3);
+  }
+
+  /* The aurora at the two far sides, standing on the curve: low all the way in to
+     the cards, tall only at the very edges, so nothing of it is behind a name. */
+  function rays() {
     const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
     const wave = (u) => Math.sin(u * 7.3 + ph[0]) * 0.5 + Math.sin(u * 15.1 + ph[1]) * 0.3 + Math.sin(u * 29.3 + ph[2]) * 0.2;
+    const span = Math.min(vh, 0.9 * W);
     const pass = (c, gain, wMin, wMax) => {
       let x = -30;
       while (x < W + 30) {
         const w = wMin + rnd() * (wMax - wMin);
+        const jit = rnd();
+        const jit2 = rnd();
         const d = Math.abs(x - cx) / (0.5 * W);
-        const side = smooth(0.5, 0.96, d);
-        if (side > 0) {
+        const low = smooth(0.5, 0.82, d);
+        const lift = smooth(0.87, 1, d);
+        if (low > 0) {
           const fold = Math.pow(0.5 + 0.5 * wave(x / Math.max(W, vh)), 1.6);
-          const tall = vh * 0.58 * (0.25 + 0.75 * side) * (0.4 + 0.6 * fold) * (0.85 + 0.3 * rnd());
+          const tall = span * (0.075 * low + 0.66 * lift) * (0.4 + 0.6 * fold) * (0.85 + 0.3 * jit);
           const hem = edge(x) + 0.004 * vh;
-          const a = gain * side * (0.25 + 0.75 * fold) * (0.6 + 0.4 * rnd());
+          const a = gain * (0.42 * low + 0.85 * lift) * (0.25 + 0.75 * fold) * (0.6 + 0.4 * jit2) * off(x + w / 2, hem - tall * 0.5);
           const g = c.createLinearGradient(0, hem, 0, hem - tall);
           g.addColorStop(0, rgba(mix(P.gold, P.star, 0.35), 0.8 * a));
           g.addColorStop(0.06, rgba(P.gold, 0.62 * a));
@@ -264,17 +393,8 @@ export function paintSky(canvas, kind, width, height, dpr) {
     pass(ctx, 0.32, 2, 7);
   }
 
-  function limb(between, night = 0.93) {
-    veil(night, 0.8, 0.9);
-    const R = Math.max(1.45 * W, 0.95 * vh);
-    const top = hz - 0.045 * vh;
-    const cy = top + R;
-    const edge = (x) => cy - Math.sqrt(Math.max(0, R * R - (x - cx) * (x - cx)));
-    ctx.globalCompositeOperation = 'lighter';
-    field(Math.round(1500 * area), (x, y) => (y < edge(x) ? 0.35 + 0.65 * smooth(hz, hz - 0.5 * vh, y) : 0));
-    if (between) between(edge);
-
-    /* The air along the curve, on its own sheet so it can thin toward the sides. */
+  /* The air along the curve, the night side under it, and the lit edge. */
+  function limb() {
     const sheet = document.createElement('canvas');
     sheet.width = canvas.width;
     sheet.height = canvas.height;
@@ -309,6 +429,25 @@ export function paintSky(canvas, kind, width, height, dpr) {
     m.addColorStop(1, 'rgba(0,0,0,0.1)');
     s.fillStyle = m;
     s.fillRect(0, 0, W, H);
+
+    /* a hair of blue air over the gold, all the way round: the world is lit from
+       behind. It is the same strength at the sides, where the warm light thins. */
+    const air = mix(P.blue, P.star, 0.34);
+    const b = s.createRadialGradient(cx, cy, R, cx, cy, R + 0.1 * vh);
+    b.addColorStop(0, rgba(air, 0));
+    b.addColorStop(0.16, rgba(air, 0.1));
+    b.addColorStop(0.34, rgba(air, 0.2));
+    b.addColorStop(0.6, rgba(P.blue, 0.1));
+    b.addColorStop(1, rgba(P.blue, 0));
+    s.globalCompositeOperation = 'lighter';
+    s.fillStyle = b;
+    s.fillRect(0, top - 0.12 * vh, W, 0.5 * vh);
+    /* and none of this light behind a card's name: a soft hole for each */
+    s.globalCompositeOperation = 'destination-out';
+    s.fillStyle = 'rgba(0,0,0,0.3)';
+    for (const r of labels) {
+      for (let pad = 28; pad >= 0; pad -= 4) s.fillRect(r.x - pad, r.y - pad, r.w + pad * 2, r.h + pad * 2);
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(sheet, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -323,164 +462,21 @@ export function paintSky(canvas, kind, width, height, dpr) {
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fill();
-    /* and the lit edge itself, one fine line */
-    const line = ctx.createLinearGradient(cx - span, 0, cx + span, 0);
+    /* and the lit edge itself, one fine line: gold behind him, cooling to the
+       blue of the air toward the sides */
+    const rim = ctx.createLinearGradient(cx - span, 0, cx + span, 0);
     const lit = mix(P.gold, P.star, 0.65);
-    line.addColorStop(0, rgba(P.gold, 0.06));
-    line.addColorStop(0.3, rgba(P.gold, 0.5));
-    line.addColorStop(0.5, rgba(lit, 1));
-    line.addColorStop(0.7, rgba(P.gold, 0.5));
-    line.addColorStop(1, rgba(P.gold, 0.06));
-    ctx.strokeStyle = line;
+    rim.addColorStop(0, rgba(air, 0.3));
+    rim.addColorStop(0.2, rgba(mix(air, P.gold, 0.5), 0.4));
+    rim.addColorStop(0.34, rgba(P.gold, 0.6));
+    rim.addColorStop(0.5, rgba(lit, 1));
+    rim.addColorStop(0.66, rgba(P.gold, 0.6));
+    rim.addColorStop(0.8, rgba(mix(air, P.gold, 0.5), 0.4));
+    rim.addColorStop(1, rgba(air, 0.3));
+    ctx.strokeStyle = rim;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.stroke();
-  }
-
-  function arch(o = {}) {
-    const solo = o.solo !== false;
-    const coreT = o.coreT ?? 0.2;
-    const gain = o.gain ?? 1;
-    const cut = o.cut ?? (() => 1);
-    if (solo) veil(0.94, 0.86, 0.94);
-    ctx.globalCompositeOperation = 'lighter';
-    const rx = o.rx ?? (W > vh ? 0.53 * W : 0.6 * W); /* a phone: it comes in at the sides, above the ground */
-    const ry = o.ry ?? 0.68 * vh;
-    const oy = hz + 0.04 * vh;
-    const thick = o.thick ?? 0.05 * vh;
-    const p1 = rnd() * 6.28;
-    const p2 = rnd() * 6.28;
-    /* a river, not a hoop: it wanders off the curve, and swells at its core,
-       low on the left */
-    const wander = (t) => thick * (0.55 * Math.sin(3.1 * Math.PI * t + p1) + 0.3 * Math.sin(7.3 * Math.PI * t + p2));
-    const core = (t) => Math.exp(-(((t - coreT) / 0.13) ** 2));
-    const girth = (t) => 0.75 + 1.25 * core(t) + 0.25 * Math.sin(5.3 * Math.PI * t + p2);
-    const pt = (t, off) => {
-      const a = Math.PI * t;
-      const x = cx - Math.cos(a) * rx;
-      const y = oy - Math.sin(a) * ry;
-      /* the outward normal of the ellipse */
-      let nx = -Math.cos(a) / rx;
-      let ny = -Math.sin(a) / ry;
-      const l = Math.hypot(nx, ny);
-      nx /= l;
-      ny /= l;
-      const o = off + wander(t);
-      return [x + nx * o, y + ny * o, Math.atan2(ny, nx) + Math.PI / 2];
-    };
-    const low = (t) => 1 - Math.sin(Math.PI * t);
-    if (solo) field(Math.round(1500 * area), (x, y) => (y < hz ? 0.45 : 0), 0.8);
-    const L = layer(W, H, rnd);
-    /* the haze of the band: wide, pale and uneven */
-    const N = 170;
-    for (let i = 0; i < N; i++) {
-      const t = 0.02 + 0.96 * ((i + rnd()) / N);
-      const w = girth(t);
-      const [x, y, rot] = pt(t, gauss() * thick * 0.7 * w);
-      const c = mix(mix(P.blue, P.star, 0.42 + 0.3 * rnd()), P.violet, 0.06 + 0.12 * rnd());
-      const size = thick * w * (1.3 + 1.5 * rnd());
-      L.add(x, y, size * 2.2, size, rot, c, (0.01 + 0.02 * rnd()) * (0.6 + 0.9 * core(t)) * (0.5 + 0.5 * clear(x, y)) * gain * cut(y));
-    }
-    /* its bright spine in knots, warm at the core */
-    for (let i = 0; i < 120; i++) {
-      const t = rnd() < 0.4 ? coreT + gauss() * 0.12 : 0.03 + 0.94 * rnd();
-      if (t < 0.02 || t > 0.98) continue;
-      const w = girth(t);
-      const [x, y, rot] = pt(t, gauss() * thick * 0.32 * w);
-      const c = mix(mix(P.star, P.blue, 0.2), P.gold, Math.min(1, 0.75 * core(t) + 0.5 * low(t) ** 2));
-      const size = thick * w * (0.3 + 0.6 * rnd());
-      L.add(x, y, size * 2.3, size * 0.8, rot, c, (0.024 + 0.04 * rnd()) * (0.55 + 0.6 * core(t)) * (0.5 + 0.5 * clear(x, y)) * gain * cut(y));
-    }
-    /* where it comes down: a low, warm glow each side, small */
-    for (const side of solo ? [0.012, 0.988] : []) {
-      const [x, y] = pt(side, 0);
-      L.add(x, y - 0.01 * vh, 0.2 * vh, 0.07 * vh, 0, P.ember, 0.2);
-      L.add(x, y - 0.03 * vh, 0.09 * vh, 0.16 * vh, 0, P.gold, 0.16);
-    }
-    /* the dust lanes that split it */
-    for (let i = 0; i < 90; i++) {
-      const t = rnd() < 0.5 ? coreT + gauss() * 0.16 : 0.05 + 0.9 * rnd();
-      if (t < 0.03 || t > 0.97) continue;
-      const w = girth(t);
-      const [x, y, rot] = pt(t, (0.12 + gauss() * 0.3) * thick * w);
-      const size = thick * w * (0.22 + 0.45 * rnd());
-      L.shade(x, y, size * 3.2, size * 0.5, rot + gauss() * 0.3, 0.12 + 0.22 * rnd());
-    }
-    L.draw(ctx);
-    /* its stars: thick in the band, a long thin scatter away from it */
-    const n = Math.round(6200 * Math.sqrt(area));
-    for (let i = 0; i < n; i++) {
-      const t = rnd() < 0.3 ? coreT + gauss() * 0.14 : rnd();
-      if (t < 0 || t > 1) continue;
-      const far = rnd() < 0.28 ? (o.far ?? 3.4) : 1;
-      const [x, y] = pt(t, gauss() * thick * girth(t) * 1.15 * far);
-      if (y > hz) continue;
-      const mag = Math.pow(rnd(), far > 1 ? 4.2 : 3.4);
-      const c = rnd() < 0.2 + 0.4 * core(t) ? P.warm : rnd() < 0.5 ? P.star : mix(P.star, P.blue, 0.3);
-      star(ctx, x, y, mag, c, (0.45 + 0.55 * clear(x, y)) * (solo ? 1 : (0.35 + 0.65 * gain) * cut(y)));
-    }
-  }
-
-  function curtains() {
-    veil(0.93, 0.74, 0.9);
-    ctx.globalCompositeOperation = 'lighter';
-    field(Math.round(1100 * area), (x, y) => (y < hz ? 0.2 + 0.8 * smooth(hz - 0.2 * vh, hz - 0.7 * vh, y) : 0), 0.85);
-    const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
-    const wave = (u, f) => Math.sin(u * 5.1 * f + ph[0]) * 0.5 + Math.sin(u * 11.7 * f + ph[1]) * 0.3 + Math.sin(u * 23.9 * f + ph[2]) * 0.2;
-    /* Two sheets, a far one and a near one. Each is drawn twice: once coarse and
-       stretched back to size, which is the soft body of the light, and once as
-       thin rays over it, which is its grain. */
-    const sheet = (c, depth, reach, gain, wMin, wMax) => {
-      let x = -30;
-      while (x < W + 30) {
-        const w = wMin + rnd() * (wMax - wMin);
-        const u = x / Math.max(W, vh);
-        const d = Math.abs(x - cx);
-        /* tall at the sides, low and faint toward him */
-        const side = smooth(Math.min(0.1 * vh, 0.2 * W), Math.max(0.5 * W, 0.24 * vh), d);
-        const fold = Math.pow(0.5 + 0.5 * wave(u + depth * 0.37, depth ? 1 : 0.6), 1.7);
-        const tall = vh * reach * (0.14 + 0.86 * Math.sqrt(side)) * (0.4 + 0.6 * fold) * (0.85 + 0.3 * rnd());
-        const hem = hz - 0.03 * vh - depth * 0.025 * vh + wave(u * 0.8 + depth * 1.3, 0.5) * 0.06 * vh * (0.3 + 0.7 * side);
-        const a = gain * (0.12 + 0.88 * side) * (0.2 + 0.8 * fold) * (0.6 + 0.4 * rnd()) * (0.2 + 0.8 * smooth(Math.min(0.1 * vh, 0.2 * W), Math.min(0.34 * vh, 0.45 * W), d));
-        const g = c.createLinearGradient(0, hem, 0, hem - tall);
-        g.addColorStop(0, rgba(mix(P.gold, P.star, 0.4), 0.85 * a));
-        g.addColorStop(0.05, rgba(P.gold, 0.7 * a));
-        g.addColorStop(0.18, rgba(mix(P.gold, P.ember, 0.75), 0.5 * a));
-        g.addColorStop(0.4, rgba(mix(P.ember, P.violet, 0.8), 0.46 * a));
-        g.addColorStop(0.7, rgba(mix(P.violet, P.blue, 0.55), 0.26 * a));
-        g.addColorStop(1, rgba(P.blue, 0));
-        c.fillStyle = g;
-        c.fillRect(x, hem - tall, w + 1, tall);
-        /* the hem's light spills a little under it */
-        const f = c.createLinearGradient(0, hem, 0, hem + 0.06 * vh);
-        f.addColorStop(0, rgba(P.gold, 0.45 * a));
-        f.addColorStop(1, rgba(P.ember, 0));
-        c.fillStyle = f;
-        c.fillRect(x, hem, w + 1, 0.06 * vh);
-        x += w;
-      }
-    };
-    const q = 14;
-    const soft = document.createElement('canvas');
-    soft.width = Math.ceil(W / q);
-    soft.height = Math.ceil(H / 3);
-    const sc = soft.getContext('2d');
-    sc.scale(soft.width / W, soft.height / H);
-    sc.globalCompositeOperation = 'lighter';
-    sheet(sc, 0, 1.08, 0.95, 30, 70);
-    sheet(sc, 1, 0.74, 1.15, 20, 50);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(soft, 0, 0, W, H);
-    sheet(ctx, 0, 1.08, 0.2, 2, 9);
-    sheet(ctx, 1, 0.74, 0.3, 2, 6);
-    /* the ground under the hem goes back to night */
-    ctx.globalCompositeOperation = 'source-over';
-    const g = ctx.createLinearGradient(0, hz + 0.03 * vh, 0, hz + 0.2 * vh);
-    g.addColorStop(0, rgba(P.ink, 0));
-    g.addColorStop(1, rgba(P.ink, 0.6));
-    ctx.fillStyle = g;
-    ctx.fillRect(0, hz, W, H - hz);
   }
 }

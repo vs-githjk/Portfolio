@@ -132,13 +132,25 @@ framed hologram of the photo, "it shouldn't be a box". The first screen is a pro
   with a band of gold runes, and four faint constellations high at the sides (he likes
   them). Cut after being read as "incomplete ... still making it": circuit traces with
   numbered nodes, drifting glyphs, ember sparks, blue-tinted panels at three depths.
-- **The sky** (`WelcomeBackdrop.jsx`, in the fixed stack under the hologram's canvas, moved
-  with the scroll): one band of aurora, vivid at the sides and along the horizon (gold, ember, violet, blue),
-  with a fine grain, and a dark column behind him so his robe of stars reads against
-  night. No shapes: a mountain range and a setting sun were cut ("that doesn't make sense").
-  `--room-gold` and `--room-ember` live only there and in the runes; blue leads near him;
-  `--win` is still for awards (the plaque). This is the one screen where rule 1's "one
-  accent" is widened, on purpose.
+- **The sky** (`WelcomeBackdrop.jsx`, `lib/skyPaint.js`, in the fixed stack under the
+  hologram's canvas, moved with the scroll): a night, near black (Vidyut, Dec 4: "grander
+  darker glorious background, this falls flat", of the aurora that washed most of the frame;
+  then "darker background actually looks nicer"). He stands at the edge of a world: the curve
+  of its night side runs under the plate, with one fine gold line of first light along it,
+  brightest behind his feet, and a hair of blue air over the gold. The galaxy is a quiet arc
+  across the top of the sky only (a slim arc between the two top cards on a phone), with its
+  dust lanes and three sizes of star. The aurora is a few rays (gold, ember, violet, blue)
+  standing on the curve at the far left and right, tall only at the very edges. The zenith
+  and the column behind him stay dark, so his robe of stars reads against night; the four
+  constellations are as they were. It is one still 2D canvas, painted once by a chunk of its
+  own after the first paint, never WebGL; not under `?plain`, and hidden without scripts or
+  WebGL. The painter is given the boxes of the cards' names and keeps stars, haze and rays
+  out of them (measured Dec 4 at 1440, 390 and 360: every name and tag 10:1 or more). No
+  landscape: a mountain range and a setting sun were cut ("that doesn't make sense"); the
+  curve is light on night, and no wash of colour comes back.
+  `--room-gold`, `--room-ember` and `--room-violet` live only there and in the runes; blue
+  leads near him; `--win` is still for awards (the plaque). This is the one screen where
+  rule 1's "one accent" is widened, on purpose.
 - Nothing touches the figure or sits on the greeting (measured Nov 16: greeting 10:1 or more
   at 1440, 390 and 360). Under reduced motion it is all still.
 - **No second act.** There is no ball and no line of speech between him and his name. On Enter
