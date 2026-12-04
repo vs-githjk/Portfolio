@@ -17,12 +17,12 @@ import { fill, put } from './counts';
 
 const on = (step, n) => (step >= n ? '' : undefined);
 
-/* ---- PrismAI: the record ---------------------------------------------------- */
+/* ---- PrismAI: the interviewer ----------------------------------------------- */
 
 /* The mark from its site: three prisms round a fourth, upside down. */
-function PrismMark() {
+function PrismMark({ className }) {
   return (
-    <svg className="rec-mark" viewBox="60 40 1266 1100" aria-hidden="true" focusable="false">
+    <svg className={className} viewBox="60 40 1266 1100" aria-hidden="true" focusable="false">
       <path d="M632 105c27-47 94-47 121 0l158 273c27 47-7 105-61 105H535c-54 0-88-58-61-105z" />
       <path d="M1003 747c27-47 94-47 121 0l158 273c27 47-7 105-61 105H906c-54 0-88-58-61-105z" />
       <path d="M261 747c27-47 95-47 122 0l157 273c27 47-6 105-60 105H164c-54 0-87-58-60-105z" />
@@ -31,101 +31,83 @@ function PrismMark() {
   );
 }
 
-/* The three glass prisms that stand on its desk. */
-function Prisms() {
-  const d = 'M50 9c4-7 14-7 18 0l39 68c4 7-1 16-9 16H20c-8 0-13-9-9-16z';
-  return (
-    <svg className="rec-prisms" viewBox="0 0 236 196" aria-hidden="true" focusable="false">
-      <defs>
-        {['a', 'b', 'c'].map((k) => (
-          <linearGradient id={`rec-glass-${k}`} key={k} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" className={`rec-glass-${k}-0`} />
-            <stop offset="1" className={`rec-glass-${k}-1`} />
-          </linearGradient>
-        ))}
-      </defs>
-      <ellipse className="rec-prism-shade" cx="118" cy="186" rx="104" ry="8" />
-      {[
-        ['b', 0, 92],
-        ['c', 118, 92],
-        ['a', 59, 0],
-      ].map(([k, x, y]) => (
-        <g key={k} transform={`translate(${x} ${y})`}>
-          <path d={d} fill={`url(#rec-glass-${k})`} />
-          <path className="rec-prism-edge" d={d} />
-          <path className="rec-prism-shine" d="M56 18 28 68" />
-        </g>
-      ))}
-    </svg>
-  );
-}
+const INTERVIEW_BEATS = [800, 1100, 1200, 1300, 1000, 900, 1500];
 
-const RECORD_BEATS = [600, 1100, 900, 1100, 900, 1400, 1700];
-
-function Record({ stage }) {
-  const [ref, step] = useStage(RECORD_BEATS);
-  const after = step >= 6;
-  const { order, clause } = stage;
+function Interview({ stage, scene }) {
+  const [ref, step] = useStage(INTERVIEW_BEATS);
+  const { resume, ask, answer, score } = stage;
+  const asked = resume.lines[resume.asked];
   return (
-    <div className="rec" ref={ref}>
-      <header className="rec-top">
-        <p className="rec-h">
-          <PrismMark />
+    <div className="iv" ref={ref}>
+      <header className="iv-top">
+        <p className="iv-h">
+          <PrismMark className="iv-mark" />
           {stage.headline}
         </p>
-        <Prisms />
+        <p className="iv-sub">{stage.sub}</p>
       </header>
-      <div className="rec-page">
-        <p className="rec-bar">
-          <b>{stage.label}</b>
-          <span className="rec-phase" data-after={after ? '' : undefined}>
+      <div className="iv-grid">
+        <div className="iv-paper">
+          <p className="iv-tag">{resume.label}</p>
+          <p className="iv-role">
+            <b>{resume.role}</b>
+            <span>{resume.years}</span>
+          </p>
+          <ul>
+            {resume.lines.map((l, i) => (
+              <li key={l} data-asked={i === resume.asked ? '' : undefined} data-on={i === resume.asked ? on(step, 1) : undefined}>
+                <span>{l}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="iv-room">
+          <p className="iv-bar">
             <i />
-            {stage.phases[after ? 1 : 0]}
-          </span>
-        </p>
-        <ol className="rec-lines">
-          {stage.lines.map((l, i) => (
-            <li key={l.who} data-on={on(step, 1 + i * 2)} data-caught={on(step, l.flag ? 6 : 2 + i * 2)} data-flag={l.flag ? '' : undefined}>
-              <span className="rec-who">{l.who}</span>
-              <p className="rec-say">
-                <span>
-                  {l.say}
-                  {l.mark && <mark>{l.mark}</mark>}
-                </span>
-              </p>
-              {l.due && (
-                <span className="rec-due">
-                  <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-                    <path d="M2.5 6.4 5 8.8l4.6-5.4" />
-                  </svg>
-                  {l.due} <b>{l.day}</b>
-                </span>
-              )}
-              {l.flag && (
-                <div className="rec-scope">
-                  <span className="rec-flag">{l.flag}</span>
-                  <i className="rec-thread" />
-                  <p className="rec-clause">
-                    <span>{clause.ref}</span>
-                    {clause.text}
+            {stage.kicker}
+          </p>
+          <div className="iv-ask" data-on={on(step, 2)}>
+            <p className="iv-ask-k">
+              <PrismMark className="iv-mini" />
+              {ask.tag}
+              <span>{ask.label}</span>
+            </p>
+            <p className="iv-ask-q">{ask.question}</p>
+            <p className="iv-ask-r">
+              {ask.says}
+              <b>{asked}</b>
+            </p>
+            <p className="iv-said" data-on={on(step, 3)}>
+              <span>{answer.label}</span>
+              {answer.text}
+            </p>
+          </div>
+          <div className="iv-score" data-on={on(step, 4)}>
+            <p className="iv-score-k">{score.label}</p>
+            {score.topics.map((t, i) => (
+              <div className="iv-topic" key={t.name} data-on={on(step, 4 + i)}>
+                <p className="iv-topic-h">
+                  <b>{t.name}</b>
+                  <span className="iv-dots" role="presentation">
+                    {Array.from({ length: scene.of }, (_, k) => (
+                      <i key={k} data-full={k < scene[t.key] ? '' : undefined} />
+                    ))}
+                  </span>
+                  <span>{put(score.rating, { n: scene[t.key], of: scene.of })}</span>
+                </p>
+                {t.quote && (
+                  <p className="iv-topic-q">
+                    {t.quote}
+                    <span>{t.at}</span>
                   </p>
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="rec-slip" data-on={on(step, 7)}>
-        <p className="rec-slip-k">
-          {order.label}
-          <span>{order.state}</span>
-        </p>
-        <p className="rec-slip-t">{order.item}</p>
-        <p className="rec-slip-b">{order.basis}</p>
-        <p className="rec-slip-go">
-          <span className="rec-wait">{order.wait}</span>
-          <span className="rec-ap">{order.action}</span>
-        </p>
+                )}
+              </div>
+            ))}
+            <p className="iv-decides" data-on={on(step, 6)}>
+              {score.decides}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -190,21 +172,36 @@ function Match({ stage, scene }) {
   const won = new Set(line.map(([c, r]) => `${c},${r}`));
   return (
     <div className="duel" ref={ref}>
-      <p className="duel-kicker">{stage.kicker}</p>
-      <p className="duel-h">
-        {stage.headline[0]}
-        <em>{stage.headline[1]}</em>
-      </p>
-      <ul className="duel-cards">
-        {opponents.map((o) => (
-          <li key={o.id} data-champion={o.champion ? '' : undefined}>
-            {o.champion && <span className="duel-chip">{o.level}</span>}
-            <img src={`/flagships/duelwise-${o.id}.svg`} alt="" width="56" height="56" loading="lazy" decoding="async" />
-            <b>{o.name}</b>
-            <span className="duel-level">{o.level}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="duel-room">
+        <img src={stage.room} alt="" width="688" height="384" loading="lazy" decoding="async" />
+        <p className="duel-chalk">
+          <span>{stage.board.label}</span>
+          <b>
+            {stage.board.agents} <i>{scene.agents}</i>
+          </b>
+          <b>
+            {stage.board.humans} <i>{scene.humans}</i>
+          </b>
+        </p>
+        <ul className="duel-plates">
+          {opponents.map((o) => (
+            <li key={o.id} style={{ '--x': `${o.x}%` }} data-champion={o.champion ? '' : undefined}>
+              <b>{o.name}</b>
+              <span>{put(stage.beaten, { n: scene[o.id] })}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="duel-copy">
+        <div>
+          <p className="duel-h">
+            {stage.headline[0]}
+            <em>{stage.headline[1]}</em>
+          </p>
+          <p className="duel-kicker">{stage.kicker}</p>
+        </div>
+        <span className="duel-step">{stage.step}</span>
+      </div>
       <div className="duel-table">
         <svg className="duel-board" viewBox={`0 0 ${COLS * CELL + 8} ${ROWS * CELL + 14}`} aria-hidden="true" focusable="false">
           <rect className="duel-frame" x="0" y="6" width={COLS * CELL + 8} height={ROWS * CELL + 8} rx="5" />
@@ -242,8 +239,7 @@ function Match({ stage, scene }) {
             {turn === 'ai' && <span className="duel-dots" />}
           </p>
           <p className="duel-record">
-            <b>{put(stage.record.value, scene)}</b>
-            <span>{put(stage.record.label, scene)}</span>
+            <span>{put(match.elo, { name: champion.name })}</span>
           </p>
         </div>
         <p className="duel-shelf">
@@ -327,7 +323,7 @@ function Check({ stage, scene }) {
   );
 }
 
-const KINDS = { record: Record, match: Match, check: Check };
+const KINDS = { interview: Interview, match: Match, check: Check };
 
 export default function Stage({ item }) {
   const Kind = item.scene && KINDS[item.scene.kind];

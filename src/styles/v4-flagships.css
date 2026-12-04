@@ -3,23 +3,23 @@
    so it loads after every sheet in main.jsx.
 
    The palettes below are the products' own, read from their live sites on Nov 16
-   2026 (meetprismai.com, duelwise.app, snapback-navy.vercel.app). They are used
+   2026 (meetprismai.com and duelwise.app re-read on Dec 4 2026; snapback-navy.vercel.app). They are used
    inside a stage and nowhere else: the page keeps its one accent. They live here
    and not in tokens.css so this lane's work stays in its own files. */
 
 /* The products' display faces, cut down to the letters, figures and marks a stage
-   uses (about 51 KB for all six). All SIL Open Font License: Lato, Fraunces,
+   uses. All SIL Open Font License: Lato (as the site's "Lato PB"), Fraunces, Geist,
    Atkinson Hyperlegible Next, IBM Plex Mono. */
 @font-face {
   font-family: 'Lato';
-  src: url('/fonts/products/lato-700.woff2') format('woff2');
-  font-weight: 700;
+  src: url('/fonts/products/lato-500.woff2') format('woff2');
+  font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: 'Lato';
-  src: url('/fonts/products/lato-900.woff2') format('woff2');
-  font-weight: 900;
+  src: url('/fonts/products/lato-600.woff2') format('woff2');
+  font-weight: 600;
   font-display: swap;
 }
 @font-face {
@@ -36,6 +36,12 @@
   font-display: swap;
 }
 @font-face {
+  font-family: 'Geist';
+  src: url('/fonts/products/geist-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
   font-family: 'Atkinson Hyperlegible Next';
   src: url('/fonts/products/atkinson-800.woff2') format('woff2');
   font-weight: 800;
@@ -49,24 +55,26 @@
 }
 
 :root {
-  /* PrismAI */
+  /* PrismAI (meetprismai.com, Dec 4 2026: --pb-* on its :root) */
   --pm-font: 'Lato', var(--font-ui);
-  --pm-paper: #f7f6f3;
-  --pm-page: #ffffff;
-  --pm-ink: #16181b;
-  --pm-mute: #5b6068;
-  --pm-red: #c2361c;
-  --pm-line: rgba(22, 24, 27, 0.14);
-  --pm-wood: #ecd3ae;
-  --pm-wood-2: #dcb98a;
-  --pm-grain: rgba(122, 78, 28, 0.07);
-  --pm-shadow: 0 16px 40px rgba(60, 40, 14, 0.2);
-  --pm-glass-a: #f08a66; /* the coral prism */
-  --pm-glass-b: #e3d98c; /* the yellow one */
-  --pm-glass-c: #b3aca6; /* the grey one */
+  --pm-ground: #dad9d6;
+  --pm-paper: #faf9f6;
+  --pm-ink: #0b0d0e;
+  --pm-ink-2: #30353a;
+  --pm-line: rgba(11, 13, 14, 0.12);
+  --pm-room: #0b0d11;
+  --pm-row-a: #181c21;
+  --pm-row-b: #111417;
+  --pm-screen: #fafbfc;
+  --pm-screen-2: #a9b0b7;
+  --pm-screen-3: #8c949c;
+  --pm-accent: #22d3ee;
+  --pm-accent-soft: rgba(34, 211, 238, 0.22);
 
   /* DuelWise */
   --dw-font: 'Fraunces', var(--font-read);
+  --dw-ui: 'Geist', var(--font-ui);
+  --dw-mono: 'IBM Plex Mono', var(--font-mono);
   --dw-canvas: #fff3e8;
   --dw-glow: #ffdcc4;
   --dw-surface: #ffffff;
@@ -198,377 +206,422 @@
   letter-spacing: var(--tr-label);
 }
 
-/* ---- PrismAI: the record ------------------------------------------------------- */
-.rec {
+/* ---- PrismAI: the interviewer -------------------------------------------------- */
+.iv {
   display: grid;
-  gap: clamp(10px, 2.2cqw, 16px);
-  padding: clamp(18px, 4cqw, 30px) clamp(16px, 3.6cqw, 28px) clamp(16px, 3.4cqw, 26px);
+  gap: clamp(12px, 2.6cqw, 20px);
+  padding: clamp(18px, 4cqw, 30px) clamp(14px, 3.4cqw, 28px) clamp(16px, 3.4cqw, 26px);
   color: var(--pm-ink);
   font-family: var(--pm-font);
-  background:
-    linear-gradient(98deg, var(--pm-paper) 0 30%, transparent 74%),
-    repeating-linear-gradient(93deg, transparent 0 58px, var(--pm-grain) 58px 59px),
-    linear-gradient(180deg, var(--pm-wood), var(--pm-wood-2));
+  font-weight: 500;
+  background: linear-gradient(180deg, #e4e3e0, var(--pm-ground));
 }
 
-.rec-top {
+.iv-h {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding-left: clamp(4px, 1.4cqw, 12px);
-}
-
-.rec-h {
-  font-weight: 900;
-  font-size: clamp(25px, 6.2cqw, 44px);
-  line-height: 1;
+  align-items: center;
+  gap: 0.34em;
+  font-weight: 500;
+  font-size: clamp(25px, 6.6cqw, 46px);
+  line-height: 1.05;
   letter-spacing: -0.028em;
-  max-width: 7.6em;
-  padding-bottom: 0.2em;
 }
 
-.rec-mark {
-  display: block;
-  width: 0.92em;
-  margin-bottom: 0.34em;
+.iv-mark {
+  flex: none;
+  width: 0.9em;
   fill: var(--pm-ink);
 }
 
-.rec-mark .ctr {
-  fill: var(--pm-red);
+.iv-mark .ctr {
+  fill: var(--pm-accent);
 }
 
-.rec-prisms {
-  flex: none;
-  width: clamp(92px, 23cqw, 168px);
-  margin: 0 clamp(4px, 3cqw, 26px) -22px 0; /* they stand on the desk, behind the page */
+.iv-sub {
+  margin-top: 0.5em;
+  font-size: clamp(13px, 2.6cqw, 16px);
+  color: var(--pm-ink-2);
 }
 
-.rec-glass-a-0 {
-  stop-color: color-mix(in srgb, var(--pm-glass-a) 70%, white);
-}
-.rec-glass-a-1 {
-  stop-color: var(--pm-glass-a);
-}
-.rec-glass-b-0 {
-  stop-color: color-mix(in srgb, var(--pm-glass-b) 55%, white);
-}
-.rec-glass-b-1 {
-  stop-color: var(--pm-glass-b);
-}
-.rec-glass-c-0 {
-  stop-color: color-mix(in srgb, var(--pm-glass-c) 45%, white);
-}
-.rec-glass-c-1 {
-  stop-color: var(--pm-glass-c);
+.iv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(10px, 2.2cqw, 16px);
+  align-items: start;
 }
 
-.rec-prisms g > path:first-child {
-  opacity: 0.86;
+.iv-paper {
+  display: grid;
+  gap: 8px;
+  padding: clamp(12px, 2.6cqw, 18px);
+  border-radius: 4px;
+  background: var(--pm-paper);
+  box-shadow: 0 10px 24px rgba(11, 13, 14, 0.16);
+  font-size: clamp(11px, 2.1cqw, 13px);
+  line-height: 1.35;
+  color: var(--pm-ink-2);
 }
 
-.rec-prism-edge {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 3;
-}
-
-.rec-prism-shine {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.6);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.rec-prism-shade {
-  fill: rgba(88, 56, 20, 0.2);
-}
-
-.rec-page {
-  position: relative;
-  padding: clamp(10px, 2cqw, 14px) clamp(14px, 3cqw, 22px) clamp(6px, 1.4cqw, 10px);
-  border: 1px solid var(--pm-line);
-  border-radius: 14px;
-  background: var(--pm-page);
-  box-shadow: var(--pm-shadow);
-}
-
-.rec-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: clamp(8px, 1.6cqw, 11px);
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 0.13em;
+.iv-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--pm-mute);
+  color: var(--pm-ink-2);
 }
 
-.rec-bar b {
-  font-weight: 900;
+.iv-role {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
   color: var(--pm-ink);
 }
 
-.rec-phase {
-  display: inline-flex;
+.iv-role b {
+  font-weight: 600;
+}
+
+.iv-role span {
+  color: var(--pm-ink-2);
+}
+
+.iv-paper ul {
+  display: grid;
+  gap: 5px;
+}
+
+.iv-paper li {
+  position: relative;
+  padding-left: 12px;
+}
+
+.iv-paper li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--pm-ink-2);
+}
+
+.iv-paper li[data-asked] span {
+  padding: 1px 3px;
+  margin: 0 -3px;
+  border-radius: 3px;
+  color: var(--pm-ink);
+  background: linear-gradient(var(--pm-accent-soft), var(--pm-accent-soft)) no-repeat 0 0 / 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.iv-room {
+  display: grid;
+  gap: 8px;
+  padding: clamp(12px, 2.6cqw, 18px);
+  border-radius: 10px;
+  background: var(--pm-room);
+  color: var(--pm-screen);
+  box-shadow: 0 14px 30px rgba(11, 13, 14, 0.3);
+}
+
+.iv-bar {
+  display: flex;
   align-items: center;
   gap: 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--pm-screen-2);
 }
 
-.rec-phase i {
-  width: 7px;
-  height: 7px;
+.iv-bar i {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--pm-red);
+  background: var(--pm-accent);
 }
 
-.rec-phase[data-after] i {
-  background: var(--pm-ink);
-}
-
-.rec-lines li {
+.iv-ask,
+.iv-score {
   display: grid;
-  grid-template-columns: clamp(64px, 13cqw, 84px) minmax(0, 1fr) auto;
-  column-gap: 12px;
-  align-items: baseline;
-  padding: clamp(9px, 1.9cqw, 13px) 0;
-  border-top: 1px solid var(--pm-line);
+  gap: 6px;
+  padding: clamp(10px, 2.2cqw, 14px);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--pm-row-a), var(--pm-row-b));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
 }
 
-.rec-who {
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--pm-mute);
+.iv-ask {
+  border-left: 2px solid var(--pm-accent);
 }
 
-.rec-say {
-  font-weight: 700;
-  font-size: clamp(14.5px, 2.7cqw, 18px);
-  line-height: 1.25;
-  letter-spacing: -0.005em;
-}
-
-.rec-say mark {
-  color: inherit;
-  background: linear-gradient(var(--pm-red), var(--pm-red)) no-repeat 0 100% / 100% 2px;
-  padding-bottom: 1px;
-}
-
-.rec-due {
-  display: inline-flex;
+.iv-ask-k {
+  display: flex;
   align-items: center;
-  gap: 5px;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  color: var(--pm-mute);
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pm-accent);
 }
 
-.rec-due b {
-  color: var(--pm-red);
+.iv-ask-k span {
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+  color: var(--pm-screen-2);
 }
 
-.rec-due svg {
+.iv-mini {
   width: 12px;
-  fill: none;
-  stroke: var(--pm-ink);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: var(--pm-screen);
 }
 
-.rec-scope {
-  grid-column: 2 / -1;
+.iv-mini .ctr {
+  fill: var(--pm-accent);
+}
+
+.iv-ask-q {
+  font-weight: 600;
+  font-size: clamp(15px, 3.4cqw, 21px);
+  line-height: 1.18;
+  letter-spacing: -0.012em;
+}
+
+.iv-ask-r {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--pm-screen-3);
+}
+
+.iv-ask-r b {
+  font-weight: 500;
+  color: var(--pm-screen-2);
+}
+
+.iv-said {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+  font-size: clamp(13px, 2.8cqw, 17px);
+  line-height: 1.25;
+}
+
+.iv-said span {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pm-screen-3);
+}
+
+.iv-score {
+  gap: 8px;
+}
+
+.iv-score-k {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pm-screen-3);
+}
+
+.iv-topic {
+  display: grid;
+  gap: 4px;
+}
+
+.iv-topic-h {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
-  margin-top: 9px;
-}
-
-.rec-flag {
-  font-weight: 900;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--pm-red);
-}
-
-/* The red thread: from the ask to the clause it falls outside. */
-.rec-thread {
-  flex: 1;
-  min-width: 18px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--pm-red);
-  transform-origin: 0 50%;
-}
-
-.rec-clause {
-  display: grid;
-  gap: 1px;
-  padding: 6px 12px 7px;
-  border: 1px solid var(--pm-line);
-  border-left: 2px solid var(--pm-red);
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.25;
-}
-
-.rec-clause span {
-  font-weight: 700;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--pm-mute);
-}
-
-/* The change order: a slip of paper on the desk, the way the site lays its drafts. */
-.rec-slip {
-  justify-self: end;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'k t go'
-    'k b go';
-  column-gap: clamp(12px, 2.6cqw, 20px);
-  align-items: center;
-  width: min(100%, 560px);
-  margin: -2px clamp(0px, 2cqw, 14px) 0 0;
-  padding: 10px 12px 10px 16px;
-  border-radius: 4px;
-  background: var(--pm-page);
-  box-shadow: var(--pm-shadow);
-  transform: rotate(-1.1deg);
-}
-
-.rec-slip-k {
-  grid-area: k;
-  display: grid;
-  gap: 3px;
-  font-weight: 900;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.rec-slip-k span {
-  justify-self: start;
-  padding: 1px 6px;
-  border: 1px solid var(--pm-line);
-  border-radius: 4px;
-  font-weight: 700;
-  font-size: 10px;
-  color: var(--pm-mute);
-}
-
-.rec-slip-t {
-  grid-area: t;
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1.2;
-}
-
-.rec-slip-b {
-  grid-area: b;
-  font-size: 13px;
-  color: var(--pm-mute);
-}
-
-.rec-slip-go {
-  grid-area: go;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.rec-wait {
-  font-weight: 700;
+  gap: 4px 8px;
   font-size: 12px;
-  color: var(--pm-mute);
+  color: var(--pm-screen-2);
 }
 
-.rec-ap {
-  padding: 7px 16px;
+.iv-topic-h b {
+  font-weight: 600;
+  font-size: clamp(14px, 2.8cqw, 17px);
+  letter-spacing: -0.01em;
+  color: var(--pm-screen);
+}
+
+.iv-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.iv-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--pm-screen-3);
+}
+
+.iv-dots i[data-full] {
+  background: var(--pm-accent);
+  box-shadow: none;
+}
+
+.iv-topic-q {
+  display: grid;
+  gap: 2px;
+  padding-left: 9px;
+  border-left: 2px solid var(--pm-accent);
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.iv-topic-q span {
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--pm-screen-2);
+}
+
+.iv-decides {
+  justify-self: stretch;
+  padding: 7px 12px;
   border-radius: 999px;
-  background: var(--pm-ink);
-  color: var(--pm-page);
-  font-weight: 700;
-  font-size: 13px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pm-screen-2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
 
 @container (max-width: 520px) {
-  .rec-lines li {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 3px;
+  .iv-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .rec-who {
-    grid-column: 1 / -1;
-  }
-
-  .rec-scope {
-    grid-column: 1 / -1;
-    margin-top: 6px;
-  }
-
-  .rec-clause {
-    flex-basis: 100%;
-  }
-
-  .rec-slip {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'k go'
-      't t'
-      'b b';
-    row-gap: 4px;
-    width: 100%;
-    margin-right: 0;
-  }
-
-  .rec-slip-k {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .rec-wait {
+  /* A phone's resume keeps only the line that is asked about. */
+  .iv-paper li:not([data-asked]),
+  .iv-role span {
     display: none;
+  }
+  /* A phone keeps the question once and the answer once (in the score), so the stage stays short. */
+  .iv-sub,
+  .iv-bar,
+  .iv-score-k,
+  .iv-ask-r,
+  .iv-ask .iv-said {
+    display: none;
+  }
+  .iv-room,
+  .iv-paper {
+    gap: 6px;
+    padding: 10px 12px;
   }
 }
 
 /* ---- DuelWise: the clubhouse and one match -------------------------------------- */
 .duel {
-  padding: clamp(18px, 3.8cqw, 28px) clamp(14px, 3.4cqw, 26px) clamp(14px, 3cqw, 22px);
   color: var(--dw-ink);
-  text-align: center;
-  background:
-    radial-gradient(90% 46% at 50% 0%, var(--dw-glow), transparent 100%),
-    var(--dw-canvas);
+  font-family: var(--dw-ui);
+  background: var(--dw-canvas);
 }
 
-.duel-kicker {
-  font-family: var(--font-mono);
-  font-size: clamp(9px, 1.9cqw, 11px);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--dw-peach-deep);
+.duel-room {
+  position: relative;
+  aspect-ratio: 688 / 384;
+  background: var(--dw-glow);
+}
+
+.duel-room img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The chalkboard sits on the picture's own board (38% to 62% across, 19% to 42% down). */
+.duel-chalk {
+  position: absolute;
+  left: 38%;
+  top: 19%;
+  width: 24%;
+  height: 23%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0;
+  color: #f4f1e6;
+  font-size: clamp(7px, 2.1cqw, 13px);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.duel-chalk span {
+  margin-bottom: 0.2em;
+}
+
+.duel-chalk b {
+  font-family: var(--dw-mono);
+  font-weight: 500;
+  font-size: 1.35em;
+  line-height: 1.2;
+}
+
+.duel-chalk i {
+  font-style: normal;
+  color: #ffe9a8;
+}
+
+.duel-plates {
+  position: absolute;
+  inset: 0;
+}
+
+.duel-plates li {
+  position: absolute;
+  left: var(--x);
+  top: 86%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  padding: 0.3em 0.7em 0.35em;
+  border-radius: 6px;
+  background: var(--dw-surface);
+  box-shadow: 0 0 0 1px rgba(96, 58, 24, 0.16), 0 4px 6px -3px rgba(60, 30, 10, 0.35);
+  font-size: clamp(7px, 1.9cqw, 12px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.duel-plates b {
+  font-family: var(--dw-font);
+  font-weight: 700;
+  font-size: 1.25em;
+  letter-spacing: -0.01em;
+}
+
+.duel-plates span {
+  color: var(--dw-mute);
+}
+
+.duel-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px clamp(14px, 4cqw, 36px);
+  padding: clamp(12px, 3cqw, 20px) clamp(14px, 3.4cqw, 26px) 4px;
 }
 
 .duel-h {
-  margin-top: 0.22em;
   font-family: var(--dw-font);
   font-weight: 700;
-  font-size: clamp(31px, 8.6cqw, 58px);
-  line-height: 0.96;
-  letter-spacing: -0.03em;
+  font-size: clamp(26px, 7.4cqw, 50px);
+  line-height: 1;
+  letter-spacing: -0.015em;
 }
 
 .duel-h em {
@@ -577,64 +630,24 @@
   color: var(--dw-action);
 }
 
-.duel-cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(6px, 1.7cqw, 12px);
-  max-width: 580px;
-  margin: clamp(20px, 4.4cqw, 30px) auto 0;
-}
-
-.duel-cards li {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  padding: clamp(12px, 2.4cqw, 16px) 2px clamp(8px, 1.8cqw, 12px);
-  border: 1px solid var(--dw-line);
-  border-radius: 14px;
-  background: var(--dw-surface);
-  box-shadow: 0 2px 0 rgba(31, 26, 23, 0.05);
-}
-
-.duel-cards li[data-champion] {
-  border-color: var(--dw-warn);
-  box-shadow:
-    0 0 0 1px var(--dw-warn),
-    0 2px 0 rgba(31, 26, 23, 0.05);
-}
-
-.duel-cards img {
-  width: clamp(42px, 10.4cqw, 68px);
-  height: auto;
-  margin-bottom: 4px;
-}
-
-.duel-cards b {
-  font-family: var(--dw-font);
-  font-weight: 700;
-  font-size: clamp(15px, 3.1cqw, 20px);
-  letter-spacing: -0.015em;
-  line-height: 1.1;
-}
-
-.duel-level,
-.duel-chip {
-  font-family: var(--font-mono);
-  font-size: clamp(8px, 1.7cqw, 10px);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.duel-kicker {
+  margin-top: 0.4em;
+  font-size: clamp(12px, 2.6cqw, 16px);
   color: var(--dw-mute);
 }
 
+.duel-step {
+  padding: 0.55em 1.5em;
+  border-radius: 14px;
+  background: var(--dw-action);
+  color: #fff;
+  font-weight: 600;
+  font-size: clamp(14px, 3.2cqw, 20px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -6px rgba(33, 102, 240, 0.55);
+}
+
 .duel-chip {
-  position: absolute;
-  top: 0;
-  transform: translateY(-55%);
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--dw-warn-ink);
-  color: var(--dw-surface);
+  display: none;
 }
 
 .duel-table {
@@ -643,7 +656,7 @@
   gap: 10px clamp(12px, 3cqw, 22px);
   align-items: center;
   max-width: 580px;
-  margin: clamp(10px, 2.2cqw, 14px) auto 0;
+  margin: clamp(10px, 2.2cqw, 14px) auto clamp(14px, 3cqw, 22px);
   padding: clamp(10px, 2.2cqw, 14px) clamp(12px, 2.6cqw, 18px);
   border: 1px solid var(--dw-line);
   border-radius: 14px;
@@ -760,26 +773,20 @@
 }
 
 .duel-record {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin-top: 2px;
   padding-top: clamp(6px, 1.4cqw, 9px);
   border-top: 1px solid var(--dw-line-soft);
 }
 
-.duel-record b {
-  font-family: var(--dw-font);
-  font-weight: 700;
-  font-size: clamp(26px, 5.4cqw, 36px);
-  line-height: 1;
-  letter-spacing: -0.02em;
+@container (max-width: 440px) {
+  .duel-record {
+    display: none;
+  }
 }
 
 .duel-record span {
-  max-width: 30ch;
+  font-family: var(--dw-mono);
   font-size: 12px;
-  line-height: 1.3;
   color: var(--dw-mute);
 }
 
@@ -823,14 +830,6 @@
 .duel-shelf i[data-game='7'] { --g: var(--dw-game-7); }
 .duel-shelf i[data-game='8'] { --g: var(--dw-game-8); }
 .duel-shelf i[data-game='9'] { --g: var(--dw-game-9); }
-
-@container (max-width: 440px) {
-  .duel-record {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 2px;
-  }
-}
 
 /* ---- SNAPBACK: the check ---------------------------------------------------------- */
 .chk {
@@ -1518,63 +1517,37 @@
    a step has happened; they only ever apply while the script is playing the stage
    (useStage), which it never does under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  /* PrismAI: a line is written, then what it promised is caught. */
-  .rec-say > span {
-    display: inline-block;
-    clip-path: inset(0 0 0 0);
-    transition: clip-path 0.9s steps(18, end);
-  }
-  .rec-lines li:not([data-on]) .rec-say > span {
-    clip-path: inset(0 100% 0 0);
-    transition: none;
-  }
-  .rec-who {
-    transition: opacity 0.3s;
-  }
-  .rec-lines li:not([data-on]) .rec-who {
-    opacity: 0;
-    transition: none;
-  }
-  .rec-say mark {
+  /* PrismAI: the line is marked, the question and the answer arrive, the score fills. */
+  .iv-paper li[data-asked] span {
     transition: background-size 0.5s var(--ease);
   }
-  .rec-lines li:not([data-caught]) .rec-say mark {
-    background-size: 0% 2px;
+  .iv-paper li[data-asked]:not([data-on]) span {
+    background-size: 0% 100%;
     transition: none;
   }
-  .rec-due,
-  .rec-flag,
-  .rec-clause {
-    transition:
-      opacity 0.35s 0.25s,
-      transform 0.45s 0.25s var(--ease);
-  }
-  .rec-lines li:not([data-caught]) :is(.rec-due, .rec-flag, .rec-clause) {
-    opacity: 0;
-    transform: translateY(5px);
-    transition: none;
-  }
-  .rec-clause {
-    transition-delay: 0.7s;
-  }
-  .rec-thread {
-    transition: transform 0.6s 0.35s var(--ease);
-  }
-  .rec-lines li:not([data-caught]) .rec-thread {
-    transform: scaleX(0);
-    transition: none;
-  }
-  .rec-phase:not([data-after]) i {
-    animation: rec-live 1.2s ease-in-out infinite alternate;
-  }
-  .rec-slip {
+  .iv-ask,
+  .iv-said,
+  .iv-score,
+  .iv-topic,
+  .iv-decides {
     transition:
       opacity 0.4s,
-      transform 0.6s var(--ease);
+      transform 0.5s var(--ease);
   }
-  .rec-slip:not([data-on]) {
+  .iv-ask:not([data-on]),
+  .iv-said:not([data-on]),
+  .iv-score:not([data-on]),
+  .iv-topic:not([data-on]),
+  .iv-decides:not([data-on]) {
     opacity: 0;
-    transform: translateY(18px) rotate(1.5deg);
+    transform: translateY(8px);
+    transition: none;
+  }
+  .iv-dots i {
+    transition: background-color 0.3s 0.15s;
+  }
+  .iv-topic:not([data-on]) .iv-dots i[data-full] {
+    background: transparent;
     transition: none;
   }
 
@@ -1663,12 +1636,6 @@
   .chk-tally:not([data-on]) {
     opacity: 0.35;
     transition: none;
-  }
-}
-
-@keyframes rec-live {
-  to {
-    opacity: 0.3;
   }
 }
 

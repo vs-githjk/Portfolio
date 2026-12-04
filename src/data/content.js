@@ -102,7 +102,7 @@ export const welcome = {
      one Master Agents portrait. `kind` is one or two words already true of it on
      this page (its badge). Decoration: aria-hidden; a phone shows the first two. */
   hub: [
-    { at: 'la', kind: 'build', id: 'prismai', label: 'PrismAI', note: 'Live beta' },
+    { at: 'la', kind: 'build', id: 'prismai', label: 'PrismAI', note: 'In pilot' },
     { at: 'ra', kind: 'build', id: 'duelwise', label: 'DuelWise', note: 'Live' },
     { at: 'lb', kind: 'build', id: 'snapback', label: 'SNAPBACK', note: 'Flagship' },
     { at: 'rb', kind: 'build', id: 'betterbill', label: 'BetterBill', note: '1st place' },
@@ -177,13 +177,12 @@ export const hero = {
       {
         id: 'prismai',
         title: 'PrismAI',
-        oneLiner: 'Knows who promised what on every call.',
-        badge: 'Live beta · 14 users',
+        oneLiner: 'An interviewer that quotes the candidate.',
+        badge: 'Live site · in pilot',
         badgeKind: 'live',
-        tone: 'light', // pale thumbnail: the ring dims it further at the back
         image: {
           src: '/builds/ring/prismai.webp',
-          alt: 'PrismAI’s landing page: "Know who promised what." beside a glass prism on an open notebook',
+          alt: 'A laptop on a desk showing PrismAI’s next interview question, "What happens when the same webhook arrives twice?", over a call with a candidate and a panel',
         },
       },
       {
@@ -195,7 +194,7 @@ export const hero = {
         tone: 'light',
         image: {
           src: '/builds/ring/duelwise.webp',
-          alt: 'DuelWise: "Can you beat my agents?" above its four opponents, Pip, Marlow, Vesper and Sable',
+          alt: 'DuelWise’s clubhouse: a chalkboard of wins in the last 30 days, and its four opponents, Marlow, Pip, Vesper and Sable, each with how often people have beaten them',
         },
       },
       {
@@ -405,74 +404,97 @@ export const builds = {
   },
 
   /* ---- Flagship panels: PrismAI, then DuelWise ---------------------------- */
-  /* Sources (Nov 12 2026): PrismAI's live site meetprismai.com, its README on
-     main (Project status: the agency release is live in production since
-     Oct 20; the live private note is built and waits on an accuracy
-     evaluation; free public launch planned Dec 21 2026) and the sample-data
-     dashboard. DuelWise: duelwise.app (home and /ai), the public repo
-     README and git log (solo). Its own site shows the wordmark "Prism"; Vidyut
-     (Nov 12): the name stays PrismAI on this site. */
+  /* Sources (Dec 4 2026): PrismAI's live site meetprismai.com, rendered in a
+     browser and read in full (the hero, the resume and scorecard scenes, the
+     panel view, the trust lines; its sample workspace behind "Try the sample" is
+     still the agency demo, so the interview scenes come from the page itself), and
+     its private repo on origin/main (README, docs/api/interview-fact-sheet.md,
+     docs/evals/interview-scorecard.md, backend/interview/flags.py). Vidyut, Dec 4
+     2026: it has pivoted to "interviewer first", and "we're building alongside a
+     company for them to use and pilot" (the company is not named). The site says
+     Prism "runs the interview and asks the follow-up"; in the repo the Conductor
+     and the question bank are merged (Dec 3 and 4) but nothing calls them in a
+     live call yet, so asking is under Now building. Its own site shows the
+     wordmark "Prism"; Vidyut (Nov 12): the name stays PrismAI on this site.
+     DuelWise: duelwise.app (home, a game page, /ai), the public repo README and
+     git log (solo). */
   flagships: [
     {
       id: 'prismai',
-      /* Its stage (components/Stage.jsx): a sample page of the record, drawn in the
-         product's own type and colours. Every line is from meetprismai.com (Nov 16
-         2026): the two promises, the client's ask, clause 2.1 and the words on the
-         labels. No price is shown: the product prices a change order from the
-         agency's own rates, and this page has none to quote. The scope check runs
-         after the call (the in-call note is built but off), so the flag arrives
-         under "After the call". The scene draws no counts, so it carries none. */
-      scene: { kind: 'record' },
+      /* Its stage (components/Stage.jsx): a sample interview in the look of
+         meetprismai.com (Dec 4 2026: Lato, warm grey ground, near-black screen, cyan
+         accent). Every word is the site's own sample: the resume line "Designed the
+         retry system for payment webhooks" and its three neighbours (the sample
+         resume in the "Every claim gets a question." scene), Prism's follow-up "What
+         happens when the same webhook arrives twice?", the candidate's answer "We
+         store each event id. A repeat is acknowledged and dropped.", and the sample
+         scorecard (Reliability 3 of 4, draft; "Their words, at 34:51"; Ownership 2 of
+         4, draft; "Your panel decides"). It is a sample the site draws, not a
+         recording of a real interview, and the caption says so. The scene counts are
+         the dots the scorecard draws; they are stated in the scorecard still's
+         caption (scripts/check-scenes.mjs). */
+      scene: { kind: 'interview', reliability: 3, ownership: 2, of: 4 },
       stage: {
-        alt: 'A sample page of PrismAI’s record, in the look of its own site. Three lines from a client call: two promises get an owner and a date, and the client’s ask for a Spanish version is marked outside the agreement, beside clause 2.1. A drafted change order waits for approval.',
-        caption: 'A sample call, drawn in PrismAI’s own type and colours.',
+        alt: 'A sample interview, in the look of PrismAI’s own site. A line on a sample resume, "Designed the retry system for payment webhooks", gets a follow-up from Prism: "What happens when the same webhook arrives twice?" The candidate answers, "We store each event id. A repeat is acknowledged and dropped." A draft score, Reliability, quotes those words with their time in the call, and the card ends with "Your panel decides".',
+        caption: 'A sample interview from PrismAI’s own site, drawn in its type and colours.',
         site: 'meetprismai.com',
-        headline: 'Know who promised what.',
-        label: 'The record',
-        phases: ['On the call', 'After the call'],
-        matched: 'Quote matched to the transcript',
-        lines: [
-          { who: 'You', say: 'I’ll send the revised SOW ', mark: 'by Friday.', due: 'Due', day: 'Friday' },
-          { who: 'Dev lead', say: 'I can have the staging link to you ', mark: 'Tuesday.', due: 'Due', day: 'Tuesday' },
-          { who: 'Client', say: 'Could you also add a Spanish version of the site?', flag: 'Outside the agreement' },
-        ],
-        clause: { ref: 'Agreement, 2.1 Scope', text: 'One English-language site.' },
-        order: {
-          label: 'Change order',
-          state: 'Draft',
-          item: 'Spanish version of the site',
-          basis: 'Priced from your own rates',
-          action: 'Approve',
-          wait: 'Waits for your OK',
+        headline: 'Every claim gets a question.',
+        sub: 'See what Prism asked, and what the candidate said.',
+        kicker: 'Backend engineer interview · Sample call',
+        resume: {
+          label: 'Sample resume',
+          role: 'Senior Backend Engineer, payments platform',
+          years: '2022 to 2025',
+          lines: [
+            'Cut p95 checkout latency from 900 ms to 210 ms',
+            'Designed the retry system for payment webhooks',
+            'Owned on-call for the payments platform',
+            'Moved nightly settlement jobs to an event queue',
+          ],
+          asked: 1,
+        },
+        ask: { tag: 'Prism', label: 'Next question', question: 'What happens when the same webhook arrives twice?', says: 'Resume says: ' },
+        answer: { label: 'Candidate', text: '“We store each event id. A repeat is acknowledged and dropped.”' },
+        score: {
+          label: 'Sample scorecard',
+          rating: '{n} of {of}, draft',
+          topics: [
+            { key: 'reliability', name: 'Reliability', quote: '“We store each event id. A repeat is acknowledged and dropped.”', at: 'Their words, at 34:51' },
+            { key: 'ownership', name: 'Ownership' },
+          ],
+          decides: 'Your panel decides',
         },
       },
       figure: 0, // which metric is the one large figure on its arrival screen
       // The line on a phone's Inside bar: what opening it gets you. From this entry's own story.
-      tease: 'Why it never hears “send 14” as “send 40”.',
-      kind: 'Product · live · free while in beta',
+      tease: 'Why every score has to quote the candidate.',
+      kind: 'Product · built with a pilot company',
       title: 'PrismAI',
-      descriptor: 'know who promised what',
+      descriptor: 'proof of what candidates really know',
       when: 'Mar 2026 to Present · meetprismai.com',
       oneLiner:
-        'Every call ends in promises. PrismAI remembers who promised what and by when, catches the ask that is outside your contract, and drafts the change order for you to approve.',
+        'PrismAI is an AI interviewer that keeps your panel in charge. It drafts every score from the candidate’s own words, never gives a verdict, and is being taught to ask the follow-up each resume claim needs. I am building it alongside a company that will use and pilot it.',
       awards: [],
-      role: 'The idea was mine, I built it from the first commit, and I run it on my own now.',
+      role: 'The idea was mine and I have built it from the first commit; the interviewer is being built alongside a company that will use and pilot it.',
       body: [
-        'I took PrismAI from an empty repo to a **live product** in about eight months. A bot joins Meet, Zoom or Teams, a team of AI agents works through the call in parallel, and decisions, owners, dates and follow-ups appear on the page as each one finishes, in English, Hindi or Tamil. Approve a task and it goes to Slack, Linear or Jira.',
-        'Since Oct 20 the **agency release is live**: PrismAI reads the signed agreement, checks every client ask against it and **quotes the clause**, then drafts a change order from the agency’s own rates.',
-        '**It shows its receipts.** Every quote is the speaker’s own words, checked against the transcript; it will never mistake “send 14” for “send 40” or drop a “not”, and anything it cannot find goes to a person. A borderline ask is marked unclear instead of guessed, code does the money to the cent, and once the owner approves an email, any edit cancels the approval.',
+        // History, dated: the meeting product and its agency release came first (Oct 20 2026, its README).
+        'PrismAI began in March as a **meeting copilot**: a bot joins Meet, Zoom or Teams, a team of AI agents works through the call in parallel, and decisions, owners, dates and follow-ups appear on the page as each one finishes. On Oct 20 it shipped an agency release that read the signed agreement, checked each client ask against it and drafted a change order.',
+        'Since then I have pointed the same platform at hiring. In **Interview Mode** the candidate accepts a notice before anything is recorded, and the AI drafts a score for each topic in your rubric with the candidate’s exact words and the time they said them. Where the transcript holds no evidence it says “not enough evidence” instead of guessing.',
+        '**The decision stays human.** Prism never gives a verdict, an overall number or a rank, and a person on your panel edits and signs off every scorecard. AI notes that mention age, gender, religion, disability and similar traits are filtered, recordings are deleted on a fixed schedule, and interviews are never used to train AI.',
         // Vidyut, Oct 28 2026: pitched at the conference with Amazon's CFO in the room, and met him. The photo stays off the site.
         'I pitched PrismAI at the **Penn State Venture & IP Conference** in front of **Amazon’s CFO**, and met him there.',
       ],
-      /* Built or in pilot, not switched on for everyone: always under this label. */
+      /* Built, not switched on for everyone: always under this label. The repo's flags
+         for live hints, the whiteboard and the AI-led interviewer are off by default,
+         and the Conductor (merged Dec 3 to 4) is not yet called by a live call. */
       now: {
-        label: 'Now building · public launch, Dec 21 2026',
-        text: 'A **private note during the call** that flags an out-of-scope ask to your side only (built, and switched on once it passes an accuracy evaluation), and interview notes that point to the **exact moment** a candidate said it (in pilot).',
+        label: 'Now building',
+        text: 'The part that **asks**: an interview conductor and a bank of questions tied to each resume claim are written, and wiring them into live calls is next, with private hints only the interviewer sees and a shared whiteboard for design rounds.',
       },
       metrics: [
-        { value: '14', label: 'beta users in\nisolated workspaces' },
-        { value: '100+', label: 'meetings analyzed\nin the beta' },
-        // No "100% of quotes matched" figure: that is how the code is built (the story says so), not a measurement.
+        { value: 'No verdict', label: 'is ever given by Prism: each draft\nscore quotes the candidate and your panel decides' },
+        { value: 'Consent first', label: 'the candidate accepts a notice\nbefore anything is recorded' },
+        // No numbers: the old beta counts were removed on Dec 4 2026 with the move to the interviewer, and the repo's scorecard evals have no results yet ("harness built, no results yet").
       ],
       stack:
         'React · Vite · FastAPI · LangGraph · Claude · OpenAI · Supabase (Postgres, pgvector, RLS on every table) · MCP · Recall.ai · Deepgram · Chrome extension',
@@ -480,25 +502,25 @@ export const builds = {
         video: '',
         lead: {
           image: '/builds/prismai-hero.webp',
-          alt: 'PrismAI’s new landing page: "Know who promised what." beside a glass prism on an open notebook and a quote from the call, "I can have the staging link to you Tuesday."',
+          alt: 'PrismAI’s landing page: "Proof of what candidates really know." beside a laptop on a desk showing Prism’s next question, "What happens when the same webhook arrives twice?", over the resume line "Designed the retry system for payment webhooks"',
           badge: '',
-          caption: 'The new PrismAI, live at meetprismai.com.',
+          caption: 'PrismAI, live at meetprismai.com.',
         },
         stack: [
           {
-            image: '/builds/prismai-home.webp',
-            alt: 'PrismAI Home in the sample workspace: "11 things need you.", the week’s meetings with their health scores, open actions and decisions',
-            caption: 'Home: what needs you, from every meeting (sample data).',
+            image: '/builds/prismai-panel.webp',
+            alt: 'PrismAI’s panel view on a laptop: the next question, "What happens when the same webhook arrives twice?", with Take over, Skip and Ask my own buttons, and two follow-ups queued under Then',
+            caption: 'Your panel stays in charge: Prism asks, and the panel can take over or skip (from PrismAI’s landing page).',
           },
           {
-            image: '/builds/prismai-meeting.webp',
-            alt: 'A PrismAI meeting after the call: health score 84, a one-line summary, topics, a verdict, and tabs for action items, decisions and follow-ups (sample data)',
-            caption: 'After the call: the summary, owners, decisions and a verdict (sample data).',
+            image: '/builds/prismai-score.webp',
+            alt: 'A sample scorecard on a phone: Reliability, 3 of 4, draft, quoting the candidate, "We store each event id. A repeat is acknowledged and dropped.", their words at 34:51; Ownership, 2 of 4, draft; and a button, Your panel decides',
+            caption: 'Every score quotes the candidate: Reliability 3 of 4, Ownership 2 of 4, both drafts (sample scorecard from PrismAI’s landing page).',
           },
           {
-            image: '/builds/prismai-scope.webp',
-            alt: 'PrismAI on a client call: "Could you also add a Spanish version of the site?" marked Outside the agreement, citing clause 2.1, One English-language site',
-            caption: 'Client calls: a new ask, checked against the agreement (from PrismAI’s landing page).',
+            image: '/builds/prismai-board.webp',
+            alt: 'A sketch of a webhook, a queue, a worker, dead letters and a ledger on a laptop screen, with Prism asking "What if this queue is down for an hour?"',
+            caption: 'It follows the work: when the candidate sketches a design, Prism asks about what is on the screen (from PrismAI’s landing page).',
           },
         ],
       },
@@ -514,32 +536,42 @@ export const builds = {
     {
       id: 'duelwise',
       /* Counts its stage draws; each must appear in this entry's own metrics or story
-         (scripts/check-scenes.mjs): ten games on the shelf, four opponents, and
-         Sable's record. */
-      scene: { kind: 'match', games: 10, opponents: 4, won: 96, of: 82 },
-      /* Its stage (components/Stage.jsx): the top of duelwise.app (the kicker, the
-         headline, the four opponents with their own portraits, Nov 16 2026) and one
-         Four in a Row match against Sable. The match is a legal game written for
-         this page, not a recording: columns 0 to 6, You first. You stack three in
-         one column and Sable's block is also its fourth on the diagonal. The game
-         names are the shelf on its home page; only Sable shows a record, because
-         that is the one this page has a source for. */
+         (scripts/check-scenes.mjs): ten games on the shelf, four opponents, the
+         chalkboard's two totals and the four "Beaten N times" plates. All read from
+         duelwise.app on Dec 4 2026 ("Wins, last 30 days": Agents 409, Humans 121;
+         "Beaten by people, last 30 days": Pip 54, Marlow 35, Vesper 22, Sable 10). */
+      scene: { kind: 'match', games: 10, opponents: 4, agents: 409, humans: 121, pip: 54, marlow: 35, vesper: 22, sable: 10 },
+      /* Its stage (components/Stage.jsx): the top of duelwise.app as redesigned (Dec 4
+         2026): the clubhouse picture (its own club169 art, public/flagships/
+         duelwise-club.webp) with the chalkboard and the four "Beaten N times" plates
+         laid over it as text, the headline "Can you beat my agents?", the kicker "Ten
+         games. Four opponents. No account.", the "Step in" button, and the shelf
+         "Ten games waiting". Below it, one Four in a Row match against Sable. The
+         match is a legal game written for this page, not a recording: columns 0 to 6,
+         You first. You stack three in one column and Sable's block is also its fourth
+         on the diagonal. "Sable site Elo 1853" is the game card's own line on the
+         home page. The opponents stand left to right as they do in the room: Marlow,
+         Pip, Vesper, Sable (`x` is each one's place across the picture, in percent). */
       stage: {
-        alt: 'The top of DuelWise, in the look of its own site: "Can you beat my agents?" above its four opponents, Pip, Marlow, Vesper and Sable, the champion. Under them a Four in a Row match against Sable plays out, and Sable wins with four on a diagonal.',
-        caption: 'DuelWise’s own home page and portraits; the match is a sample game.',
+        alt: 'The top of DuelWise, in the look of its own site: a clubhouse with a chalkboard reading "Wins, last 30 days, Agents 409, Humans 121" and its four opponents, Marlow, Pip, Vesper and Sable, each with how many times people have beaten them. Under it, "Can you beat my agents?" and a Four in a Row match against Sable, which Sable wins with four on a diagonal.',
+        caption: 'DuelWise’s own home page and clubhouse; the match is a sample game.',
         site: 'duelwise.app',
+        room: '/flagships/duelwise-club.webp',
         kicker: 'Ten games. Four opponents. No account.',
         headline: ['Can you beat ', 'my agents?'],
+        step: 'Step in',
+        board: { label: 'Wins, last 30 days', agents: 'Agents', humans: 'Humans' },
+        beaten: 'Beaten {n} times',
         opponents: [
-          { id: 'pip', name: 'Pip', level: 'Easy' },
-          { id: 'marlow', name: 'Marlow', level: 'Medium' },
-          { id: 'vesper', name: 'Vesper', level: 'Hard' },
-          { id: 'sable', name: 'Sable', level: 'Champion', champion: true },
+          { id: 'marlow', name: 'Marlow', level: 'Medium', x: 23 },
+          { id: 'pip', name: 'Pip', level: 'Easy', x: 42 },
+          { id: 'vesper', name: 'Vesper', level: 'Hard', x: 63 },
+          { id: 'sable', name: 'Sable', level: 'Champion', x: 83, champion: true },
         ],
-        record: { value: '{won}%', label: 'of Sable’s {of} matches against people, won in the week to Nov 12' },
         match: {
           game: 'Four in a Row',
           chip: 'Learns from you',
+          elo: '{name} site Elo 1853',
           you: 'You',
           versus: 'vs',
           yourMove: 'Your move',
@@ -549,7 +581,7 @@ export const builds = {
           moves: [3, 1, 2, 2, 4, 5, 3, 3, 4, 5, 4, 4],
         },
         shelf: {
-          label: '{Games} games',
+          label: '{Games} games waiting',
           games: ['Chess', 'Four in a Row', 'Heads-Up Hold’em', 'Word Duel', 'Tinderbox', 'Coldstore', 'Stormglass', 'Crosscurrent', 'Twelve Yards', 'Glasscut'],
           playing: 1,
         },
@@ -561,12 +593,13 @@ export const builds = {
       descriptor: 'can you beat my agents?',
       when: 'Oct 2026 to Present · duelwise.app',
       oneLiner:
-        'Ten games, four AI opponents, and not one strength number they have not earned in games actually played. Sable, the champion, won **96% of its 82 matches against people** in the week to Nov 12.',
+        'Ten games, four AI opponents, and not one strength number they have not earned in games actually played. In the 30 days to Dec 4 the agents won **409 matches to people’s 121**.',
       awards: [],
       role: 'Solo build: the idea, the ten games, the agents and the site are mine.',
       body: [
         'Pick a game, from chess and heads-up poker to a 2.5D fighter and a first-person arena shooter, and sit down across from Pip, Marlow, Vesper or Sable. Each opponent is built per game: chess nets trained on public Lichess games, **AlphaZero-style self-play** for Four in a Row, counterfactual-regret strategy for Hold’em, and **reinforcement-learning leagues** for the real-time games, all running in your browser on ONNX Runtime Web.',
-        'A level shows a strength number only once it **beats the level below it** (a 95% lower bound over hundreds of games), and the site re-checks that evidence before it shows one; until then it says In training. The server replays every match from the seed it issued, so a tampered record never gains rating or reaches training.',
+        'A level shows a strength number only once it **beats the level below it** (a 95% lower bound over hundreds of games), and the site re-checks that evidence before it shows one; until then it shows Practice. The server replays every match from the seed it issued, so a tampered record never gains rating or reaches training.',
+        'Every game has a path: beat Pip to unlock Marlow, then Vesper, then Sable. A leaderboard per game counts who beat each opponent over the last 30 days; on Dec 4, people had beaten Pip 54 times, Marlow 35, Vesper 22 and Sable 10.',
         'And it is **multiplayer** now: pass one device between you, or challenge a friend by link on two devices and keep a head-to-head record.',
       ],
       now: {
@@ -575,10 +608,12 @@ export const builds = {
       },
       // duelwise.app owner dashboard, Nov 12 2026, human only (his own games and
       // automated test runs excluded): 135 players and 853 matches Oct 30 to Nov 12;
-      // Vidyut, Nov 15 2026: 151 people have played it since launch.
-      // Sable won 96% of 82 matches against people over the last 7 days.
+      // Vidyut, Dec 4 2026: 223 people have played it since it launched on Oct 30
+      // (the Nov 15 figure was lower). The 409 and 121 are the home page's "Wins, last 30
+      // days" chalkboard, read Dec 4. The old "96% of Sable's 82 matches in the
+      // week to Nov 12" is dropped: it would read as current beside these.
       metrics: [
-        { value: '151', label: 'people have played it since\nit launched on Oct 30' },
+        { value: '223', label: 'people have played it since\nit launched on Oct 30 (as of Dec 4)' },
         { value: '853', label: 'matches in its first two weeks,\nnot counting mine or test runs' },
       ],
       stack:
@@ -587,19 +622,19 @@ export const builds = {
         video: '',
         lead: {
           image: '/builds/duelwise-hero.webp',
-          alt: 'DuelWise: "Can you beat my agents?" above its four opponents, Pip, Marlow, Vesper and Sable, each with its wins and losses against people',
+          alt: 'DuelWise’s home page: a clubhouse with a chalkboard of wins in the last 30 days, Agents 409 and Humans 121, and its four opponents, Marlow, Pip, Vesper and Sable, each with how many times people have beaten them, above "Can you beat my agents?" and a Step in button',
           badge: '',
           caption: 'Four opponents, one per level, in every game. Live at duelwise.app.',
         },
         stack: [
           {
             image: '/builds/duelwise-games.webp',
-            alt: 'The DuelWise game shelf: chess, Four in a Row and heads-up poker',
+            alt: 'The DuelWise shelf, Ten games waiting: chess, Four in a Row, heads-up poker, Word Duel, Tinderbox, Coldstore, Stormglass, Crosscurrent, Twelve Yards and Glasscut, each on a card with a line about it',
             caption: 'Ten games, from chess to a first-person shooter.',
           },
           {
             image: '/builds/duelwise-play.webp',
-            alt: 'A DuelWise chess match against Pip, the easy level, measured at site Elo 1000',
+            alt: 'A DuelWise chess match against Pip, the easy level, measured at site Elo 1000: the board, the moves so far and a Resign button',
             caption: 'Chess against Pip, the easiest of the four.',
           },
           {
@@ -1380,7 +1415,7 @@ export const highlights = {
     },
     {
       bed: 'PrismAI · 2026',
-      text: 'Took PrismAI from an empty repo in March to **14 beta users and 100+ meetings analyzed**, and shipped its agency release on Oct 20.',
+      text: 'Built PrismAI from an empty repo in March, from a meeting copilot to an **interviewer built with a company that will pilot it**, where every draft score quotes the candidate and a person decides.',
     },
     {
       bed: 'Comcast · 2025',
@@ -1404,15 +1439,15 @@ export const receipts = {
   on: {
     '~40% of recurring planning and coordination work': 'comcast',
     '~40% of the team’s recurring planning and coordination work': 'comcast',
-    '14 beta users and 100+ meetings analyzed': 'prismai-beta',
+    'interviewer built with a company that will pilot it': 'prismai-pilot',
     'CodeQL errors by 83.7% across 5,000 C tasks': 'paper',
     '5× hackathon winner': 'wins',
     '1st overall': 'prismkeep',
     'GPA 3.84 of 4.00': 'psu',
     "Dean's List, 6 of 6 semesters": 'psu',
-    '151 people have played': 'duelwise-play',
+    '223 people have played': 'duelwise-play',
     'no strength number it has not earned': 'duelwise-gate',
-    '96% of its 82 matches against people': 'duelwise-sable',
+    '409 matches to people’s 121': 'duelwise-wins',
   },
   items: {
     comcast: {
@@ -1423,9 +1458,9 @@ export const receipts = {
         { label: 'LinkedIn, roles and dates', href: 'https://www.linkedin.com/in/vidyut-sriram-4b5a012aa' },
       ],
     },
-    'prismai-beta': {
+    'prismai-pilot': {
       measures:
-        'Beta users, each in an isolated workspace, and meetings analyzed in the beta. These are PrismAI’s own counts, so there is no public page for them; the product itself is live.',
+        'PrismAI’s interviewer is being built alongside a company that will use and pilot it (Dec 4 2026, from me; I am not naming the company). The live site describes the product; the pilot has no public page.',
       links: [
         { label: 'PrismAI, live site', href: 'https://www.meetprismai.com/' },
         { label: 'The build on this page', href: '#build-prismai' },
@@ -1461,15 +1496,15 @@ export const receipts = {
     },
     'duelwise-play': {
       measures:
-        'People who have played DuelWise since it launched on Oct 30 2026 (151 as of Nov 15), and 853 matches against its agents in the first two weeks, counted on the site’s owner dashboard. My own games and automated test runs are left out.',
+        'People who have played DuelWise since it launched on Oct 30 2026 (223 as of Dec 4, from me), and 853 matches against its agents in the first two weeks, counted on the site’s owner dashboard. My own games and automated test runs are left out.',
       links: [
         { label: 'DuelWise, live', href: 'https://duelwise.app' },
         { label: 'Source on GitHub', href: 'https://github.com/vs-githjk/duelwise' },
       ],
     },
-    'duelwise-sable': {
+    'duelwise-wins': {
       measures:
-        'Matches Sable, DuelWise’s top opponent, played against people in the seven days to Nov 12 2026: 82 matches, 96% of them won by Sable. Counted on the site’s owner dashboard, with my own games and automated test runs left out; there is no public page for it.',
+        'Wins in the last 30 days, as the chalkboard on duelwise.app’s home page showed them on Dec 4 2026: Agents 409, Humans 121. It is a public page and it moves daily, so the numbers you see will differ.',
       links: [
         { label: 'DuelWise, live', href: 'https://duelwise.app' },
         { label: 'The build on this page', href: '#build-duelwise' },
@@ -1499,7 +1534,7 @@ export const principles = {
   items: [
     {
       title: 'The model explains. Code decides.',
-      body: 'In BetterBill, Vytal, FilingWatch and NextRound, deterministic code computes every score, flag, verdict and dollar, and the model reads, drafts and explains. PrismAI’s agency release prices change orders the same way: the model estimates the hours, and code computes every dollar. When a number matters, it should never come from a guess.',
+      body: 'In BetterBill, Vytal, FilingWatch and NextRound, deterministic code computes every score, flag, verdict and dollar, and the model reads, drafts and explains. PrismAI’s agency release (Oct 2026) priced change orders the same way: the model estimates the hours, and code computes every dollar. When a number matters, it should never come from a guess.',
       demo: {
         kind: 'decide',
         /* Words, not made-up dollars: every number on this page has a source. */
@@ -1508,7 +1543,7 @@ export const principles = {
         fromValue: 'a guess',
         to: 'Code computes',
         toValue: 'exact',
-        note: 'How PrismAI prices a change order',
+        note: 'How PrismAI priced a change order in its agency release',
       },
     },
     {
@@ -1575,7 +1610,7 @@ export const value = {
       tag: 'Owner',
       claim: 'I run what I build, from the first commit to the first users.',
       receipts: [
-        'PrismAI and DuelWise are **live, and I run both**: PrismAI has beta users in isolated workspaces, and **151 people have played** against DuelWise’s agents since it launched on Oct 30.',
+        'PrismAI and DuelWise are **live, and I run both**: PrismAI is being built alongside a company that will pilot it, and **223 people have played** against DuelWise’s agents since it launched on Oct 30.',
         'Vytal and MVR are **solo builds**: Vytal is live in a controlled beta, MVR is a working proof of concept.',
       ],
     },
