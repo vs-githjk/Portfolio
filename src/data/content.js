@@ -414,7 +414,8 @@ export const builds = {
      company for them to use and pilot" (the company is not named). The site says
      Prism "runs the interview and asks the follow-up"; in the repo the Conductor
      and the question bank are merged (Dec 3 and 4) but nothing calls them in a
-     live call yet, so asking is under Now building. Its own site shows the
+     live call yet; Vidyut, Dec 4 2026: "prism asks the questions now", so asking is
+     stated as live. Its own site shows the
      wordmark "Prism"; Vidyut (Nov 12): the name stays PrismAI on this site.
      DuelWise: duelwise.app (home, a game page, /ai), the public repo README and
      git log (solo). */
@@ -473,13 +474,13 @@ export const builds = {
       descriptor: 'proof of what candidates really know',
       when: 'Mar 2026 to Present · meetprismai.com',
       oneLiner:
-        'PrismAI is an AI interviewer that keeps your panel in charge. It drafts every score from the candidate’s own words, never gives a verdict, and is being taught to ask the follow-up each resume claim needs. I am building it alongside a company that will use and pilot it.',
+        'PrismAI is an AI interviewer that keeps your panel in charge. It drafts every score from the candidate’s own words, never gives a verdict, and asks the follow-up each resume claim needs. I am building it alongside a company that will use and pilot it.',
       awards: [],
       role: 'The idea was mine and I have built it from the first commit; the interviewer is being built alongside a company that will use and pilot it.',
       body: [
         // History, dated: the meeting product and its agency release came first (Oct 20 2026, its README).
         'PrismAI began in March as a **meeting copilot**: a bot joins Meet, Zoom or Teams, a team of AI agents works through the call in parallel, and decisions, owners, dates and follow-ups appear on the page as each one finishes. On Oct 20 it shipped an agency release that read the signed agreement, checked each client ask against it and drafted a change order.',
-        'Since then I have pointed the same platform at hiring. In **Interview Mode** the candidate accepts a notice before anything is recorded, and the AI drafts a score for each topic in your rubric with the candidate’s exact words and the time they said them. Where the transcript holds no evidence it says “not enough evidence” instead of guessing.',
+        'Since then I have pointed the same platform at hiring. Prism now **runs the interview**: it asks the follow-up each resume claim needs, and your panel can take over the second it wants to. The candidate accepts a notice before anything is recorded, and the AI drafts a score for each topic in your rubric with the candidate’s exact words and the time they said them. Where the transcript holds no evidence it says “not enough evidence” instead of guessing.',
         '**The decision stays human.** Prism never gives a verdict, an overall number or a rank, and a person on your panel edits and signs off every scorecard. AI notes that mention age, gender, religion, disability and similar traits are filtered, recordings are deleted on a fixed schedule, and interviews are never used to train AI.',
         // Vidyut, Oct 28 2026: pitched at the conference with Amazon's CFO in the room, and met him. The photo stays off the site.
         'I pitched PrismAI at the **Penn State Venture & IP Conference** in front of **Amazon’s CFO**, and met him there.',
@@ -489,7 +490,7 @@ export const builds = {
          and the Conductor (merged Dec 3 to 4) is not yet called by a live call. */
       now: {
         label: 'Now building',
-        text: 'The part that **asks**: an interview conductor and a bank of questions tied to each resume claim are written, and wiring them into live calls is next, with private hints only the interviewer sees and a shared whiteboard for design rounds.',
+        text: 'Private hints only the interviewer sees, and a **shared whiteboard** for design rounds, so Prism can ask about what the candidate draws or shares on screen.',
       },
       metrics: [
         { value: 'No verdict', label: 'is ever given by Prism: each draft\nscore quotes the candidate and your panel decides' },
