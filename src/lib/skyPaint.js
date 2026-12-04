@@ -54,6 +54,81 @@ function dab(ctx, x, y, rx, ry, rot, c, a) {
   ctx.restore();
 }
 
+/* Soft light summed in floats at a third of the size and drawn once. Hundreds of
+   faint canvas gradients laid over each other add up their dither as well, and
+   that showed as a fine grid across the haze. */
+function layer(W, H, rnd) {
+  const q = 3;
+  const w = Math.ceil(W / q);
+  const h = Math.ceil(H / q);
+  const lit = new Float32Array(w * h * 3);
+  const dark = new Float32Array(w * h);
+  const each = (x, y, rx, ry, rot, fn) => {
+    const cx = x / q;
+    const cy = y / q;
+    const a = rx / q;
+    const b = ry / q;
+    const reach = Math.max(a, b);
+    const cos = Math.cos(rot);
+    const sin = Math.sin(rot);
+    const x0 = Math.max(0, Math.floor(cx - reach));
+    const x1 = Math.min(w - 1, Math.ceil(cx + reach));
+    const y0 = Math.max(0, Math.floor(cy - reach));
+    const y1 = Math.min(h - 1, Math.ceil(cy + reach));
+    for (let j = y0; j <= y1; j++) {
+      for (let i = x0; i <= x1; i++) {
+        const dx = i + 0.5 - cx;
+        const dy = j + 0.5 - cy;
+        const u = (dx * cos + dy * sin) / a;
+        const v = (dy * cos - dx * sin) / b;
+        const d = u * u + v * v;
+        if (d >= 1) continue;
+        fn(j * w + i, (1 - d) * (1 - d) * (1 - d));
+      }
+    }
+  };
+  return {
+    add(x, y, rx, ry, rot, c, a) {
+      if (a <= 0.001) return;
+      each(x, y, rx, ry, rot, (k, f) => {
+        lit[k * 3] += c[0] * a * f;
+        lit[k * 3 + 1] += c[1] * a * f;
+        lit[k * 3 + 2] += c[2] * a * f;
+      });
+    },
+    shade(x, y, rx, ry, rot, a) {
+      each(x, y, rx, ry, rot, (k, f) => {
+        dark[k] = 1 - (1 - dark[k]) * (1 - a * f);
+      });
+    },
+    draw(ctx) {
+      const sheet = document.createElement('canvas');
+      sheet.width = w;
+      sheet.height = h;
+      const s = sheet.getContext('2d');
+      const img = s.createImageData(w, h);
+      for (let k = 0; k < w * h; k++) {
+        const keep = 1 - dark[k];
+        const r = lit[k * 3] * keep;
+        const g = lit[k * 3 + 1] * keep;
+        const b = lit[k * 3 + 2] * keep;
+        const top = Math.min(255, Math.max(r, g, b));
+        if (top < 0.25) continue;
+        const n = (rnd() - 0.5) * 1.6;
+        const m = 255 / Math.max(top, r, g, b);
+        img.data[k * 4] = r * m;
+        img.data[k * 4 + 1] = g * m;
+        img.data[k * 4 + 2] = b * m;
+        img.data[k * 4 + 3] = Math.max(0, top + n);
+      }
+      s.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(sheet, 0, 0, w * q, h * q);
+    },
+  };
+}
+
 function star(ctx, x, y, mag, c, gain) {
   const r = 0.35 + mag * 1.05;
   const a = (0.22 + 0.78 * mag) * gain;
@@ -92,7 +167,7 @@ export function paintSky(canvas, kind, width, height, dpr) {
   const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
   /* The dark column he stands in: 0 behind him, 1 clear of his sleeves. */
   const clear = (x, y) => {
-    const side = smooth(0.15 * vh, 0.36 * vh, Math.abs(x - cx));
+    const side = smooth(Math.min(0.15 * vh, 0.24 * W), Math.min(0.36 * vh, 0.46 * W), Math.abs(x - cx));
     const above = smooth(hz - 0.5 * vh, hz - 0.62 * vh, y);
     return Math.max(side, above);
   };
@@ -199,7 +274,7 @@ export function paintSky(canvas, kind, width, height, dpr) {
   function arch() {
     veil(0.94, 0.86, 0.94);
     ctx.globalCompositeOperation = 'lighter';
-    const rx = Math.max(0.53 * W, 0.5 * vh);
+    const rx = W > vh ? 0.53 * W : 0.6 * W; /* a phone: it comes in at the sides, above the ground */
     const ry = 0.68 * vh;
     const oy = hz + 0.04 * vh;
     const thick = 0.05 * vh;
@@ -225,15 +300,16 @@ export function paintSky(canvas, kind, width, height, dpr) {
     };
     const low = (t) => 1 - Math.sin(Math.PI * t);
     field(Math.round(1500 * area), (x, y) => (y < hz ? 0.45 : 0), 0.8);
+    const L = layer(W, H, rnd);
     /* the haze of the band: wide, pale and uneven */
     const N = 170;
     for (let i = 0; i < N; i++) {
       const t = 0.02 + 0.96 * ((i + rnd()) / N);
       const w = girth(t);
       const [x, y, rot] = pt(t, gauss() * thick * 0.7 * w);
-      const c = mix(mix(P.blue, P.star, 0.2 + 0.25 * rnd()), P.violet, 0.12 + 0.18 * rnd());
+      const c = mix(mix(P.blue, P.star, 0.42 + 0.3 * rnd()), P.violet, 0.06 + 0.12 * rnd());
       const size = thick * w * (1.3 + 1.5 * rnd());
-      dab(ctx, x, y, size * 2.2, size, rot, c, (0.014 + 0.03 * rnd()) * (0.6 + 0.9 * core(t)) * (0.5 + 0.5 * clear(x, y)));
+      L.add(x, y, size * 2.2, size, rot, c, (0.01 + 0.02 * rnd()) * (0.6 + 0.9 * core(t)) * (0.5 + 0.5 * clear(x, y)));
     }
     /* its bright spine in knots, warm at the core */
     for (let i = 0; i < 120; i++) {
@@ -243,26 +319,25 @@ export function paintSky(canvas, kind, width, height, dpr) {
       const [x, y, rot] = pt(t, gauss() * thick * 0.32 * w);
       const c = mix(mix(P.star, P.blue, 0.2), P.gold, Math.min(1, 0.75 * core(t) + 0.5 * low(t) ** 2));
       const size = thick * w * (0.3 + 0.6 * rnd());
-      dab(ctx, x, y, size * 2.3, size * 0.8, rot, c, (0.026 + 0.045 * rnd()) * (0.55 + 0.6 * core(t)) * (0.5 + 0.5 * clear(x, y)));
+      L.add(x, y, size * 2.3, size * 0.8, rot, c, (0.024 + 0.04 * rnd()) * (0.55 + 0.6 * core(t)) * (0.5 + 0.5 * clear(x, y)));
     }
     /* where it comes down: a low, warm glow each side, small */
     for (const side of [0.012, 0.988]) {
       const [x, y] = pt(side, 0);
-      dab(ctx, x, y - 0.01 * vh, 0.2 * vh, 0.07 * vh, 0, P.ember, 0.16);
-      dab(ctx, x, y - 0.03 * vh, 0.09 * vh, 0.16 * vh, 0, P.gold, 0.13);
+      L.add(x, y - 0.01 * vh, 0.2 * vh, 0.07 * vh, 0, P.ember, 0.2);
+      L.add(x, y - 0.03 * vh, 0.09 * vh, 0.16 * vh, 0, P.gold, 0.16);
     }
     /* the dust lanes that split it */
-    ctx.globalCompositeOperation = 'source-over';
     for (let i = 0; i < 90; i++) {
       const t = rnd() < 0.5 ? 0.2 + gauss() * 0.16 : 0.05 + 0.9 * rnd();
       if (t < 0.03 || t > 0.97) continue;
       const w = girth(t);
       const [x, y, rot] = pt(t, (0.12 + gauss() * 0.3) * thick * w);
       const size = thick * w * (0.22 + 0.45 * rnd());
-      dab(ctx, x, y, size * 3.2, size * 0.5, rot + gauss() * 0.3, P.ink, 0.14 + 0.26 * rnd());
+      L.shade(x, y, size * 3.2, size * 0.5, rot + gauss() * 0.3, 0.12 + 0.22 * rnd());
     }
+    L.draw(ctx);
     /* its stars: thick in the band, a long thin scatter away from it */
-    ctx.globalCompositeOperation = 'lighter';
     const n = Math.round(6200 * Math.sqrt(area));
     for (let i = 0; i < n; i++) {
       const t = rnd() < 0.3 ? 0.2 + gauss() * 0.14 : rnd();
@@ -292,11 +367,11 @@ export function paintSky(canvas, kind, width, height, dpr) {
         const u = x / Math.max(W, vh);
         const d = Math.abs(x - cx);
         /* tall at the sides, low and faint toward him */
-        const side = smooth(0.1 * vh, Math.max(0.5 * W, 0.5 * vh), d);
+        const side = smooth(Math.min(0.1 * vh, 0.2 * W), Math.max(0.5 * W, 0.24 * vh), d);
         const fold = Math.pow(0.5 + 0.5 * wave(u + depth * 0.37, depth ? 1 : 0.6), 1.7);
         const tall = vh * reach * (0.14 + 0.86 * Math.sqrt(side)) * (0.4 + 0.6 * fold) * (0.85 + 0.3 * rnd());
         const hem = hz - 0.03 * vh - depth * 0.025 * vh + wave(u * 0.8 + depth * 1.3, 0.5) * 0.06 * vh * (0.3 + 0.7 * side);
-        const a = gain * (0.12 + 0.88 * side) * (0.2 + 0.8 * fold) * (0.6 + 0.4 * rnd()) * (0.2 + 0.8 * smooth(0.1 * vh, 0.34 * vh, d));
+        const a = gain * (0.12 + 0.88 * side) * (0.2 + 0.8 * fold) * (0.6 + 0.4 * rnd()) * (0.2 + 0.8 * smooth(Math.min(0.1 * vh, 0.2 * W), Math.min(0.34 * vh, 0.45 * W), d));
         const g = c.createLinearGradient(0, hem, 0, hem - tall);
         g.addColorStop(0, rgba(mix(P.gold, P.star, 0.4), 0.85 * a));
         g.addColorStop(0.05, rgba(P.gold, 0.7 * a));
