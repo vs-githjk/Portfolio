@@ -234,6 +234,8 @@
   --room-gold: 255, 198, 112;
   --room-ember: 236, 98, 58;
   --room-violet: 132, 84, 214; /* the violet that joins the warm light to the blue */
+  --room-night: 2, 3, 10; /* the trial skies' zenith (?sky=) */
+  --room-star: 226, 234, 255; /* and their starlight */
   --holo-gain: 1; /* strength of the hologram's light */
   --holo-warm: 0.36; /* how much of a picture's own colour stays in the blue light (0 is pure hologram, 1 the photograph) */
   --holo-foot: 0.035; /* the share of the figure's height that dissolves into the cone at its foot (0: it ends as the picture ends) */
