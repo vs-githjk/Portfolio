@@ -291,10 +291,11 @@ html[data-plain] .obs,
 }
 
 /* ================================= THE SKY ================================= */
-/* WelcomeBackdrop.jsx, in the fixed stack under the hologram's canvas: one soft
-   band of aurora across a deep sky, gold and ember melting into the blue. No
-   shapes. --hz is about where the plate stands; the band hangs above it, vivid
-   at the sides and along the horizon, and gives way to a dark column behind him. */
+/* WelcomeBackdrop.jsx, in the fixed stack under the hologram's canvas: one still
+   night painted on a 2D canvas (lib/skyPaint.js). The curve of a world under the
+   plate with first light along it, the galaxy as a quiet arc across the top, a
+   few rays of aurora at the far sides, and night everywhere else. --hz is where
+   the plate stands; the canvas is 140svh tall with its horizon 86svh down it. */
 .bg-room {
   --hz: var(--plate-y, 72svh);
   position: absolute;
@@ -308,40 +309,29 @@ html:not(.js) .bg-room {
   display: none;
 }
 
-.room-aurora {
+.room-stars {
   position: absolute;
-  left: -8%;
-  right: -8%;
-  top: 0;
-  height: 92svh;
-  filter: blur(26px) saturate(1.25);
-  background:
-    /* ribbons: thin, tilted, the brightest part of the band */
-    radial-gradient(30% 5% at 17% 62%, rgba(var(--room-gold), 0.9), transparent 100%),
-    radial-gradient(28% 4.5% at 84% 57%, rgba(var(--room-gold), 0.8), transparent 100%),
-    radial-gradient(22% 3.5% at 27% 49%, rgba(var(--room-ember), 0.6), transparent 100%),
-    radial-gradient(20% 3.5% at 76% 45%, rgba(var(--room-violet), 0.7), transparent 100%),
-    /* the horizon: ember low at the sides */
-    radial-gradient(38% 22% at 4% 76%, rgba(var(--room-ember), 0.85), transparent 100%),
-    radial-gradient(36% 20% at 98% 72%, rgba(var(--room-ember), 0.8), transparent 100%),
-    /* gold above it */
-    radial-gradient(40% 24% at 14% 57%, rgba(var(--room-gold), 0.55), transparent 100%),
-    radial-gradient(38% 22% at 90% 51%, rgba(var(--room-gold), 0.48), transparent 100%),
-    /* violet joining it to the blue, and blue rising above */
-    radial-gradient(54% 34% at 20% 40%, rgba(var(--room-violet), 0.62), transparent 100%),
-    radial-gradient(54% 34% at 84% 36%, rgba(var(--room-violet), 0.56), transparent 100%),
-    radial-gradient(40% 30% at 10% 18%, rgba(var(--holo-deep), 0.42), transparent 100%),
-    radial-gradient(40% 30% at 92% 14%, rgba(var(--holo-deep), 0.38), transparent 100%);
+  left: 0;
+  top: -20svh;
+  width: 100%;
+  height: 140svh;
   /* moved by transform, not top: --hz arrives from script and must not count as a layout shift */
-  transform: translateY(calc(var(--hz) - 66svh)) rotate(-4deg);
-  /* A dark column behind him: his robe is a night sky, and reads against night. */
-  -webkit-mask-image: linear-gradient(to right, #000 0, #000 20%, transparent 39%, transparent 61%, #000 80%), linear-gradient(to bottom, transparent 0, #000 22%, #000 80%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, #000 0, #000 20%, transparent 39%, transparent 61%, #000 80%), linear-gradient(to bottom, transparent 0, #000 22%, #000 80%, transparent 100%);
-  mask-composite: intersect;
+  transform: translateY(calc(var(--hz) - 66svh));
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
 }
 
-/* A fine grain over the band: painted light, not a gradient. */
+.bg-room[data-sky] .room-stars {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-stars {
+    transition: none;
+  }
+}
+
+/* A fine grain over the low light: it keeps the long, dark gradients from banding. */
 .room-grain {
   position: absolute;
   left: 0;

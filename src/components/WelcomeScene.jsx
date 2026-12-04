@@ -35,12 +35,13 @@ const band = Array.from({ length: N_GLYPH }, (_, k) => {
 });
 
 /* The sky, in a 1600 by 900 box that covers the screen: two constellations a
-   side, mirrored in placement, high up where nothing else is. */
+   side, mirrored in placement, high up where nothing else is. Every point and
+   line keeps about 24px clear of the cards' frames on a 1440 window. */
 const STARS = [
-  { side: 'a', line: [[70, 80], [150, 50], [230, 100], [300, 60]], spur: [[150, 50], [170, 150]] },
-  { side: 'b', line: [[440, 40], [520, 90], [600, 50]] },
-  { side: 'a', line: [[1300, 60], [1370, 100], [1450, 50], [1530, 80]], spur: [[1450, 50], [1430, 150]] },
-  { side: 'b', line: [[1000, 50], [1080, 90], [1160, 40]] },
+  { side: 'a', line: [[70, 80], [150, 50], [215, 105], [228, 36]], spur: [[150, 50], [170, 150]] },
+  { side: 'b', line: [[455, 26], [535, 60], [610, 36]] },
+  { side: 'a', line: [[1372, 36], [1385, 105], [1450, 50], [1530, 80]], spur: [[1450, 50], [1430, 150]] },
+  { side: 'b', line: [[990, 36], [1065, 60], [1145, 26]] },
 ];
 const path = (pts) => pts.map((p, k) => `${k ? 'L' : 'M'}${p[0]} ${p[1]}`).join('');
 
