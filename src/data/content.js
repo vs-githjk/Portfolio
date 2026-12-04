@@ -41,7 +41,7 @@
 
 export const meta = {
   name: 'Vidyut Sriram',
-  title: 'Vidyut Sriram | safe, reliable AI systems',
+  title: 'Vidyut Sriram, AI Engineer | safe, reliable AI systems',
   description:
     'Vidyut Sriram builds safe, reliable AI systems. Builder of PrismAI and DuelWise, 5× hackathon winner, arXiv first author. Forward-deployed and AI engineer.',
   location: 'State College, PA',
